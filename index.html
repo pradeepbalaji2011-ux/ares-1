@@ -1198,7 +1198,17 @@
     <span id="stormDirIndicator" style="font-size:8px;color:var(--amber);margin-left:auto;margin-right:6px;">STORM: W→E</span>
     <button class="drawer-close" data-close-drawer aria-label="Close radar">×</button>
   </div>
-  <canvas id="minimapCanvas" width="210" height="175"></canvas>
+  <canvas id="minimapCanvas" width="210" height="175" title="Click anywhere to scroll camera there"></canvas>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:5px 0 4px;">
+    <button type="button" class="tool" style="font-size:7px;padding:3px 2px;" onclick="PRESETS['2']()">CROWN</button>
+    <button type="button" class="tool" style="font-size:7px;padding:3px 2px;color:#6ad5ff;" onclick="PRESETS['4']()">SOLIS</button>
+    <button type="button" class="tool" style="font-size:7px;padding:3px 2px;color:#c988e8;" onclick="PRESETS['6']()">ELYSIUM</button>
+    <button type="button" class="tool" style="font-size:7px;padding:3px 2px;color:#f2a65a;" onclick="PRESETS['3']()">THARSIS</button>
+    <button type="button" class="tool" style="font-size:7px;padding:3px 2px;color:#77e5aa;" onclick="PRESETS['7']()">KASEI</button>
+    <button type="button" class="tool" style="font-size:7px;padding:3px 2px;color:#e88548;" onclick="PRESETS['8']()">IRON</button>
+    <button type="button" class="tool" style="font-size:7px;padding:3px 2px;color:#6ad5ff;" onclick="PRESETS['9']()">ICE</button>
+    <button type="button" class="tool" style="font-size:7px;padding:3px 2px;" onclick="PRESETS['1']()">ALL</button>
+  </div>
   <div class="minimap-legend">
     <span><i style="background:#55e2cf"></i>Core</span>
     <span><i style="background:#77e5aa"></i>Plot</span>
@@ -1283,7 +1293,9 @@
           <li><kbd>Ctrl + Z / Y</kbd> Undo / Redo base edits</li>
           <li><kbd>F</kbd> First-person Surface Walk (WASD + mouse)</li>
           <li><kbd>Space</kbd> Pause / resume simulation</li>
-          <li><kbd>1 – 9</kbd> Camera presets (1=Overview 2=Crown 3=SW Mining 4=NW Power 5=Blueprint 6=Spaceport 7=Frontier 8=Iron Quarry 9=Ice Crater)</li>
+          <li><kbd>WASD / Arrows / Shift+Scroll</kbd> Pan &amp; scroll across the whole 540×480m world (hold Shift to pan faster)</li>
+          <li><kbd>Click Radar Map</kbd> Fly camera straight to any city, crater, or sector</li>
+          <li><kbd>1 – 9</kbd> City presets (1=All 2=Crown 3=Tharsis 4=Solis 5=Blueprint 6=Elysium 7=Kasei 8=Iron Quarry 9=Ice Crater)</li>
         </ul>
       </div>
 
@@ -1530,7 +1542,7 @@ function fbm(x,z,oct=4){let v=0,a=.5;for(let i=0;i<oct;i++){v+=noise(x,z)*a;x=x*
 const V3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const frame=()=>new Promise(r=>requestAnimationFrame(r));
 const GRID=4,DAY_SECONDS=150,SAVE_KEY='ares1-save-v2';
-const WORLD={w:420,d:360,minX:-204,maxX:204,minZ:-174,maxZ:174};
+const WORLD={w:540,d:480,minX:-262,maxX:262,minZ:-232,maxZ:232};
 const BUILD_CATS=[
   {id:'all',label:'ALL'},
   {id:'habitat',label:'HABITAT'},
@@ -1582,7 +1594,7 @@ const TYPES={
   rail_depot:{name:'Maglev Freight Terminal',short:'MAG',icon:'M═',cat:'logistics',cost:125,w:12,d:8,power:6,storage:200,desc:'+200 storage & boosts all drill yields by +15%'},
   laser_defense:{name:'Planetary Defense Laser',short:'PDL',icon:'L⚡',cat:'logistics',cost:160,w:8,d:8,power:10,desc:'Intercepts & vaporizes incoming meteors within 110m'}
 };
-const state={mode:'title',sandbox:false,paused:false,speed:1,autoCycle:true,phase:.32,sol:1,solFraction:.32,simTime:0,pop:6,growth:0,res:{power:130,oxygen:180,water:140,food:150,materials:320,waterIce:45,ironOre:60,co2:50},rates:{power:0,oxygen:0,water:0,food:0,materials:0,waterIce:0,ironOre:0,co2:0},lights:true,labels:false,shadows:true,bloom:false,sound:true,storm:0,stormUntil:0,meteorUntil:0,nextEvent:55,stormIntervalTimer:300,selected:null,buildType:null,buildRotation:0,buildCat:'all',critical:0,won:false,unlockedPlots:new Set(['A4','A5','B1','B2','B3','B4','B5','C2','C3','C4','C5','D2','D3','D4','D5','E1','E2','E3','E4','E5','E6','F2','F3']),heatmap:false,showMinimap:true,selectedPlot:'C3',
+const state={mode:'title',sandbox:false,paused:false,speed:1,autoCycle:true,phase:.32,sol:1,solFraction:.32,simTime:0,pop:6,growth:0,res:{power:130,oxygen:180,water:140,food:150,materials:320,waterIce:45,ironOre:60,co2:50},rates:{power:0,oxygen:0,water:0,food:0,materials:0,waterIce:0,ironOre:0,co2:0},lights:true,labels:false,shadows:true,bloom:false,sound:true,storm:0,stormUntil:0,meteorUntil:0,nextEvent:55,stormIntervalTimer:300,selected:null,buildType:null,buildRotation:0,buildCat:'all',critical:0,won:false,unlockedPlots:new Set(['A1','A2','A5','A6','B1','B2','B3','B4','B5','B6','C1','C2','C3','C4','C5','C6','D1','D2','D3','D4','D5','D6','E1','E2','E3','E4','E5','E6','F1','F2','F5','F6']),heatmap:false,showMinimap:true,selectedPlot:'C3',
  research:0,terraform:0,techUnlocked:{},milestones:new Set(),expeditionTimer:0,activeExpedition:null,tradeTimer:0,_hadStorm:false,_expeditionsDone:0,_tradesDone:0,_meteorsIntercepted:0,_tfMilestones:new Set(),difficulty:'normal',powerPriority:'balanced',history:{pop:[],power:[],materials:[],terraform:[]}};
 const EXPEDITION_TARGETS=[
  {id:'crater',name:'Crater Field',sols:1.8,risk:'low',riskLabel:'LOW RISK',desc:'Survey nearby basalt craters for salvageable iron & materials.',reward:{materials:[30,55],ironOre:[18,34],waterIce:[4,10],rp:[6,12]}},
@@ -1707,14 +1719,14 @@ function showAchievement(a){
   logEvent(`Achievement: ${a.name}`,'ACHIEVEMENT');
   audio.play('grow');
 }
-// 6x6 Land Plot Sectors across 420x360 Utopia Planitia (36 sectors, 70x60m each)
+// 6x6 Land Plot Sectors across 540x480 Utopia Planitia (36 sectors, 90x80m each)
 const ROW_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 const LAND_PLOTS = [];
 for (let r = 0; r < 6; r++) {
   for (let c = 0; c < 6; c++) {
     const id = `${ROW_LETTERS[r]}${c + 1}`;
-    const x0 = -210 + c * 70, x1 = x0 + 70;
-    const z0 = -180 + r * 60, z1 = z0 + 60;
+    const x0 = -270 + c * 90, x1 = x0 + 90;
+    const z0 = -240 + r * 80, z1 = z0 + 80;
     const isCore = (r === 2 || r === 3) && (c === 2 || c === 3);
     const isMid = (r >= 1 && r <= 4) && (c >= 1 && c <= 4);
     let req = 'None', cost = isCore ? 0 : (isMid ? 55 : 100);
@@ -1726,17 +1738,15 @@ for (let r = 0; r < 6; r++) {
     const slope = r === 0 ? 'Alpine (2.4m)' : ((r === 4 && c === 0) ? 'Quarry Rim (1.8m)' : 'Gentle (0.2m)');
     const hazard = (r === 0 || r === 5) ? 'Moderate-High (Frontier)' : (c === 0 || c === 5 ? 'Moderate (Crater Dust)' : 'Low (Stable)');
     let name = `SECTOR ${id}`;
-    if (isCore) name += ` (CORE BASE)`;
-    else if (id === 'B1' || id === 'B2') name += ` (SOLIS RIDGE VILLAGE)`;
-    else if (id === 'E5' || id === 'E6') name += ` (KASEI GARDENS VILLAGE)`;
-    else if (id === 'F2' || id === 'F3') name += ` (THARSIS FOUNDRY)`;
-    else if (id === 'A4' || id === 'A5') name += ` (ELYSIUM HAVEN)`;
-    else if (id === 'E1' || id === 'E2' || id === 'D1') name += ` (WEST IRON CRATER)`;
-    else if (id === 'B6' || id === 'C6') name += ` (EAST ICE CRATER)`;
+    if (isCore) name += ` (CORE BASE · THE CROWN)`;
+    else if (r <= 1 && c <= 1) name += ` (SOLIS RIDGE CITY)`;
+    else if (r <= 1 && c >= 4) name += ` (ELYSIUM HAVEN CITY)`;
+    else if (r >= 4 && c <= 1) name += ` (THARSIS FOUNDRY CITY)`;
+    else if (r >= 4 && c >= 4) name += ` (KASEI GARDENS CITY)`;
+    else if ((r === 2 || r === 3) && c === 0) name += ` (WEST IRON CRATER)`;
+    else if ((r === 2 || r === 3) && c === 5) name += ` (EAST ICE CRATER)`;
     else if (r === 0) name += ` (OLYMPUS ESCARPMENT)`;
     else if (r === 5) name += ` (SOUTH CANYON)`;
-    else if (c === 0) name += ` (WEST FLANK)`;
-    else if (c === 5) name += ` (EAST MESA)`;
     else if (r === 1) name += ` (NORTH PLATEAU)`;
     else if (r === 4) name += ` (SOUTH PLAINS)`;
     else if (c === 1) name += ` (WEST BASIN)`;
@@ -1745,35 +1755,35 @@ for (let r = 0; r < 6; r++) {
   }
 }
 function getPlotAt(x, z) {
-  const c = clamp(Math.floor((x + 210) / 70), 0, 5);
-  const r = clamp(Math.floor((z + 180) / 60), 0, 5);
+  const c = clamp(Math.floor((x + 270) / 90), 0, 5);
+  const r = clamp(Math.floor((z + 240) / 80), 0, 5);
   return LAND_PLOTS[r * 6 + c];
 }
 
-// World-Space Outer Settlements, Mining Craters & Inter-Village Highways
+// Full-Scale Outer Cities (equal in size to The Crown!), Mining Craters & Inter-City Highways
 const VILLAGES = [
-  { id:'solis', name:'SOLIS RIDGE', style:'ORTHOGONAL SOLAR TERRACE', cx:-144, cz:-96, elev:2.2, color:'#6ad5ff', radius:26 },
-  { id:'kasei', name:'KASEI GARDENS', style:'CLUSTERED ECO-PARK', cx:144, cz:88, elev:0.0, color:'#77e5aa', radius:28 },
-  { id:'tharsis', name:'THARSIS FOUNDRY', style:'LINEAR BOULEVARD SPINE', cx:-80, cz:136, elev:0.0, color:'#f2a65a', radius:28 },
-  { id:'elysium', name:'ELYSIUM HAVEN', style:'CRESCENT SCIENCE ENCLAVE', cx:76, cz:-132, elev:1.8, color:'#c988e8', radius:28 }
+  { id:'solis',   name:'SOLIS RIDGE',     style:'ORTHOGONAL SOLAR CITY',    cx:-172, cz:-132, elev:2.2, color:'#6ad5ff', radius:46 },
+  { id:'elysium', name:'ELYSIUM HAVEN',   style:'CRESCENT SCIENCE CITY',    cx:172,  cz:-132, elev:1.8, color:'#c988e8', radius:46 },
+  { id:'tharsis', name:'THARSIS FOUNDRY', style:'INDUSTRIAL BOULEVARD CITY',cx:-168, cz:128,  elev:0.0, color:'#f2a65a', radius:46 },
+  { id:'kasei',   name:'KASEI GARDENS',   style:'RADIAL ECO-PARK CITY',     cx:172,  cz:128,  elev:0.0, color:'#77e5aa', radius:46 }
 ];
 const MINING_CRATERS = [
-  { id:'west_iron', name:'WEST IRON QUARRY CRATER', cx:-148, cz:78, r:34, pit:-7.5, rim:4.5, kind:'iron', color:'#e88548' },
-  { id:'east_ice', name:'EAST ICE & MINERAL CRATER', cx:150, cz:-72, r:32, pit:-6.8, rim:4.2, kind:'ice', color:'#6ad5ff' }
+  { id:'west_iron', name:'WEST IRON QUARRY CRATER', cx:-208, cz:0, r:38, pit:-7.8, rim:4.8, kind:'iron', color:'#e88548' },
+  { id:'east_ice',  name:'EAST ICE & MINERAL CRATER', cx:208, cz:0, r:38, pit:-7.2, rim:4.5, kind:'ice', color:'#6ad5ff' }
 ];
 const HIGHWAYS = [
-  { x0:-84, z0:-84, x1:-126, z1:-96, w:4.2, label:'Crown–Solis Highway' },
-  { x0:84, z0:84, x1:122, z1:88, w:4.2, label:'Crown–Kasei Highway' },
-  { x0:-44, z0:109, x1:-76, z1:128, w:4.2, label:'Crown–Tharsis Highway' },
-  { x0:44, z0:-109, x1:72, z1:-126, w:4.2, label:'Crown–Elysium Highway' },
-  { x0:-118, z0:0, x1:-144, z1:-74, w:3.6, label:'West Ridge Connector' },
-  { x0:-118, z0:0, x1:-134, z1:48, w:4.0, label:'West Quarry Haul Road' },
-  { x0:-108, z0:130, x1:-132, z1:106, w:4.0, label:'Tharsis–Quarry Ore Road' },
-  { x0:118, z0:0, x1:136, z1:-44, w:4.0, label:'East Ice Cryo Road' },
-  { x0:104, z0:-126, x1:136, z1:-100, w:3.6, label:'Elysium–Ice Crater Road' },
-  { x0:118, z0:0, x1:136, z1:62, w:3.6, label:'East Basin Connector' },
-  { x0:-118, z0:-108, x1:46, z1:-134, w:3.8, label:'North Ridge Highway' },
-  { x0:-50, z0:136, x1:122, z1:100, w:3.8, label:'South Basin Highway' }
+  { x0:-84,  z0:-84,  x1:-132, z1:-108, w:4.8, label:'Crown–Solis Highway' },
+  { x0:84,   z0:-84,  x1:132,  z1:-108, w:4.8, label:'Crown–Elysium Highway' },
+  { x0:-84,  z0:84,   x1:-128, z1:104,  w:4.8, label:'Crown–Tharsis Highway' },
+  { x0:84,   z0:84,   x1:132,  z1:104,  w:4.8, label:'Crown–Kasei Highway' },
+  { x0:-118, z0:0,    x1:-170, z1:0,    w:4.6, label:'West Quarry Haul Highway' },
+  { x0:118,  z0:0,    x1:170,  z1:0,    w:4.6, label:'East Ice Cryo Highway' },
+  { x0:-172, z0:-86,  x1:-196, z1:-36,  w:4.2, label:'Solis–Quarry Road' },
+  { x0:-168, z0:82,   x1:-196, z1:36,   w:4.2, label:'Tharsis–Quarry Ore Road' },
+  { x0:172,  z0:-86,  x1:196,  z1:-36,  w:4.2, label:'Elysium–Ice Crater Road' },
+  { x0:172,  z0:82,   x1:196,  z1:36,   w:4.2, label:'Kasei–Ice Crater Road' },
+  { x0:-126, z0:-132, x1:126,  z1:-132, w:4.4, label:'North Inter-City Expressway' },
+  { x0:-122, z0:128,  x1:126,  z1:128,  w:4.4, label:'South Inter-City Expressway' }
 ];
 function distToSegment(px, pz, x0, z0, x1, z1){
   const dx = x1 - x0, dz = z1 - z0;
@@ -1782,23 +1792,23 @@ function distToSegment(px, pz, x0, z0, x1, z1){
   return Math.hypot(px - (x0 + t*dx), pz - (z0 + t*dz));
 }
 
-// Procedural Ore Deposits across expanded 420x360 Utopia Planitia
+// Procedural Ore Deposits across expanded 540x480 Utopia Planitia
 const ORE_DEPOSITS = [
   { id: 'ice_1', type: 'ice', name: 'Polar Aquifer α', symbol: 'W↓', color: 0x6ad5ff, colorHex: '#6ad5ff', x: -65, z: -52, r: 22, richness: 1.0 },
   { id: 'ice_2', type: 'ice', name: 'Permafrost Glade β', symbol: 'W↓', color: 0x6ad5ff, colorHex: '#6ad5ff', x: 28, z: -22, r: 19, richness: 0.9 },
   { id: 'ice_3', type: 'ice', name: 'Glacial Basin γ', symbol: 'W↓', color: 0x6ad5ff, colorHex: '#6ad5ff', x: 68, z: 58, r: 24, richness: 1.0 },
-  { id: 'ice_4', type: 'ice', name: 'Deep Boreal Ice δ', symbol: 'W↓', color: 0x6ad5ff, colorHex: '#6ad5ff', x: -138, z: -108, r: 26, richness: 1.1 },
-  { id: 'ice_5', type: 'ice', name: 'East Ice Crater Core ε', symbol: 'W↓', color: 0x6ad5ff, colorHex: '#6ad5ff', x: 150, z: -72, r: 30, richness: 1.25 },
+  { id: 'ice_4', type: 'ice', name: 'Solis Aquifer δ', symbol: 'W↓', color: 0x6ad5ff, colorHex: '#6ad5ff', x: -172, z: -132, r: 28, richness: 1.15 },
+  { id: 'ice_5', type: 'ice', name: 'East Ice Crater Core ε', symbol: 'W↓', color: 0x6ad5ff, colorHex: '#6ad5ff', x: 208, z: 0, r: 36, richness: 1.35 },
   { id: 'iron_1', type: 'iron', name: 'Basalt Ridge Fe-1', symbol: 'Fe↓', color: 0xe88548, colorHex: '#e88548', x: -35, z: 28, r: 20, richness: 0.95 },
   { id: 'iron_2', type: 'iron', name: 'Hematite Deposit Fe-2', symbol: 'Fe↓', color: 0xe88548, colorHex: '#e88548', x: 72, z: -42, r: 23, richness: 1.0 },
   { id: 'iron_3', type: 'iron', name: 'Crater Smeltfield Fe-3', symbol: 'Fe↓', color: 0xe88548, colorHex: '#e88548', x: -62, z: 52, r: 21, richness: 0.9 },
-  { id: 'iron_4', type: 'iron', name: 'West Iron Quarry Fe-4', symbol: 'Fe↓', color: 0xe88548, colorHex: '#e88548', x: -148, z: 78, r: 32, richness: 1.3 },
-  { id: 'iron_5', type: 'iron', name: 'South Foundry Vein Fe-5', symbol: 'Fe↓', color: 0xe88548, colorHex: '#e88548', x: -80, z: 144, r: 22, richness: 1.05 },
+  { id: 'iron_4', type: 'iron', name: 'West Iron Quarry Fe-4', symbol: 'Fe↓', color: 0xe88548, colorHex: '#e88548', x: -208, z: 0, r: 36, richness: 1.35 },
+  { id: 'iron_5', type: 'iron', name: 'Tharsis Vein Fe-5', symbol: 'Fe↓', color: 0xe88548, colorHex: '#e88548', x: -168, z: 144, r: 26, richness: 1.1 },
   { id: 'co2_1', type: 'co2', name: 'Thermal Vent V-1', symbol: 'CO₂', color: 0xc988e8, colorHex: '#c988e8', x: -16, z: -38, r: 19, richness: 0.95 },
   { id: 'co2_2', type: 'co2', name: 'Sublimation Fissure V-2', symbol: 'CO₂', color: 0xc988e8, colorHex: '#c988e8', x: 62, z: 10, r: 21, richness: 1.0 },
   { id: 'co2_3', type: 'co2', name: 'Southern Gas Vent V-3', symbol: 'CO₂', color: 0xc988e8, colorHex: '#c988e8', x: 12, z: 65, r: 22, richness: 0.9 },
-  { id: 'co2_4', type: 'co2', name: 'Elysium Ridge Vent V-4', symbol: 'CO₂', color: 0xc988e8, colorHex: '#c988e8', x: 76, z: -136, r: 22, richness: 1.05 },
-  { id: 'co2_5', type: 'co2', name: 'Kasei Eco Fissure V-5', symbol: 'CO₂', color: 0xc988e8, colorHex: '#c988e8', x: 144, z: 88, r: 24, richness: 1.0 }
+  { id: 'co2_4', type: 'co2', name: 'Elysium Ridge Vent V-4', symbol: 'CO₂', color: 0xc988e8, colorHex: '#c988e8', x: 172, z: -132, r: 26, richness: 1.1 },
+  { id: 'co2_5', type: 'co2', name: 'Kasei Eco Fissure V-5', symbol: 'CO₂', color: 0xc988e8, colorHex: '#c988e8', x: 172, z: 128, r: 28, richness: 1.1 }
 ];
 function getDepositBonus(buildingType, x, z) {
   let needed = null;
@@ -1828,7 +1838,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xbd8067);scene.fog=new THREE.Fog(0xbd8067,190,620);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xbd8067);scene.fog=new THREE.Fog(0xbd8067,260,820);
 // 3D Unit Selection Holographic Ring
 const selRingGeo = new THREE.RingGeometry(1.4, 1.75, 32);
 selRingGeo.rotateX(-Math.PI / 2);
@@ -1841,11 +1851,11 @@ let hoveredUnit = null;
 const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.15,2400);
 camera.position.set(82,68,94);
 const controls=new OrbitControls(camera,canvas);controls.target.set(0,3,0);controls.enableDamping=true;controls.dampingFactor=.075;
-controls.minDistance=12;controls.maxDistance=680;
-controls.addEventListener('start', () => { trackingMode = null; _lastFollowPos = null; updateTrackingButtons(); });controls.maxPolarAngle=Math.PI*.485;controls.minPolarAngle=.12;controls.panSpeed=.65;controls.rotateSpeed=.55;
+controls.minDistance=12;controls.maxDistance=880;controls.screenSpacePanning=false;
+controls.addEventListener('start', () => { trackingMode = null; _lastFollowPos = null; updateTrackingButtons(); });controls.maxPolarAngle=Math.PI*.485;controls.minPolarAngle=.12;controls.panSpeed=1.35;controls.rotateSpeed=.55;
 const pmrem=new THREE.PMREMGenerator(renderer);const roomEnv=new RoomEnvironment();scene.environment=pmrem.fromScene(roomEnv,.04).texture;scene.environmentIntensity=.62;roomEnv.dispose();pmrem.dispose();
 const hemi=new THREE.HemisphereLight(0xffdfcb,0x68382c,1.55);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xfff3e2,3.5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-155;sun.shadow.camera.right=155;sun.shadow.camera.top=140;sun.shadow.camera.bottom=-140;sun.shadow.camera.near=1;sun.shadow.camera.far=440;sun.shadow.bias=-.00025;sun.shadow.normalBias=.055;scene.add(sun,sun.target);
+const sun=new THREE.DirectionalLight(0xfff3e2,3.5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-220;sun.shadow.camera.right=220;sun.shadow.camera.top=200;sun.shadow.camera.bottom=-200;sun.shadow.camera.near=1;sun.shadow.camera.far=560;sun.shadow.bias=-.00025;sun.shadow.normalBias=.055;scene.add(sun,sun.target);
 const fill=new THREE.DirectionalLight(0xd4e2ff,.52);fill.position.set(-40,32,-50);scene.add(fill);
 const bounce=new THREE.DirectionalLight(0xde7a50,.28);bounce.position.set(20,-30,20);scene.add(bounce);
 const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
@@ -1893,69 +1903,63 @@ function rawTerrainHeight(x,z){
  if(cd<1)h-=3.6*Math.pow(1-cd*cd,1.45);
  if(cd>.72&&cd<1.32)h+=1.1*(1-Math.abs(cd-1.02)/.3);
 
- // MASSIVE MINING CRATER 1: West Iron Quarry Crater (-148, 78, R=34, terraced pit -7.5m, rim +4.5m)
- const mc1=Math.hypot(x+148,z-78)/34;
+ // MASSIVE MINING CRATER 1: West Iron Quarry Crater (-208, 0, R=38, terraced pit -7.8m, rim +4.8m)
+ const mc1=Math.hypot(x+208,z)/38;
  if(mc1<1){
   const t=mc1;
-  let pitH = t<0.52 ? -7.5 : -7.5 + smooth((t-0.52)/0.48)*7.5;
-  // Subtle quarry bench terraces on upper wall
+  let pitH = t<0.52 ? -7.8 : -7.8 + smooth((t-0.52)/0.48)*7.8;
   if(t>=0.52 && t<0.94){
    const bench = Math.floor(((t-0.52)/0.42)*3)/3;
-   pitH = lerp(pitH, -7.5 + bench*7.5, 0.35);
+   pitH = lerp(pitH, -7.8 + bench*7.8, 0.35);
   }
   h = lerp(h, pitH, 0.96);
- } else if(mc1<1.32){
-  h += 4.5 * Math.pow(1 - Math.abs(mc1 - 1.12)/0.2, 1.4) * (0.85 + 0.3*noise(x*.12, z*.12));
+ } else if(mc1<1.30){
+  h += 4.8 * Math.pow(1 - Math.abs(mc1 - 1.12)/0.2, 1.4) * (0.85 + 0.3*noise(x*.12, z*.12));
  }
- // Ramp cut on NE rim of West Iron Quarry Crater for haul trucks
- const ramp1 = distToSegment(x, z, -148, 78, -120, 44);
- if(ramp1 < 6.5 && mc1 > 0.55 && mc1 < 1.35){
-  const rt = clamp((mc1 - 0.55)/0.75, 0, 1);
-  h = lerp(h, lerp(-7.5, 0.0, rt), smooth(1 - ramp1/6.5)*0.85);
+ // Ramp cut on East rim of West Iron Quarry Crater for haul trucks
+ const ramp1 = distToSegment(x, z, -208, 0, -166, 0);
+ if(ramp1 < 6.8 && mc1 > 0.52 && mc1 < 1.35){
+  const rt = clamp((mc1 - 0.52)/0.78, 0, 1);
+  h = lerp(h, lerp(-7.8, 0.0, rt), smooth(1 - ramp1/6.8)*0.88);
  }
 
- // MASSIVE MINING CRATER 2: East Ice & Mineral Crater (150, -72, R=32, terraced pit -6.8m, rim +4.2m)
- const mc2=Math.hypot(x-150,z+72)/32;
+ // MASSIVE MINING CRATER 2: East Ice & Mineral Crater (208, 0, R=38, terraced pit -7.2m, rim +4.5m)
+ const mc2=Math.hypot(x-208,z)/38;
  if(mc2<1){
   const t=mc2;
-  let pitH = t<0.5 ? -6.8 : -6.8 + smooth((t-0.5)/0.5)*6.8;
+  let pitH = t<0.5 ? -7.2 : -7.2 + smooth((t-0.5)/0.5)*7.2;
   if(t>=0.5 && t<0.94){
    const bench = Math.floor(((t-0.5)/0.44)*3)/3;
-   pitH = lerp(pitH, -6.8 + bench*6.8, 0.32);
+   pitH = lerp(pitH, -7.2 + bench*7.2, 0.32);
   }
   h = lerp(h, pitH, 0.96);
- } else if(mc2<1.3){
-  h += 4.2 * Math.pow(1 - Math.abs(mc2 - 1.1)/0.2, 1.4) * (0.85 + 0.3*noise(x*.12+7, z*.12));
+ } else if(mc2<1.30){
+  h += 4.5 * Math.pow(1 - Math.abs(mc2 - 1.1)/0.2, 1.4) * (0.85 + 0.3*noise(x*.12+7, z*.12));
  }
- // Ramp cut on SW rim of East Ice Crater for cryo haulers
- const ramp2 = distToSegment(x, z, 150, -72, 128, -42);
- if(ramp2 < 6.5 && mc2 > 0.52 && mc2 < 1.32){
-  const rt = clamp((mc2 - 0.52)/0.75, 0, 1);
-  h = lerp(h, lerp(-6.8, 0.0, rt), smooth(1 - ramp2/6.5)*0.85);
+ // Ramp cut on West rim of East Ice Crater for cryo haulers
+ const ramp2 = distToSegment(x, z, 208, 0, 166, 0);
+ if(ramp2 < 6.8 && mc2 > 0.52 && mc2 < 1.35){
+  const rt = clamp((mc2 - 0.52)/0.78, 0, 1);
+  h = lerp(h, lerp(-7.2, 0.0, rt), smooth(1 - ramp2/6.8)*0.88);
  }
 
- // LARGE PERIMETER MOUNTAIN RANGES
- // North Olympus Escarpment (z: -154..-180)
- if(z < -152){
-  const t = clamp((-152 - z)/28, 0, 1);
-  h += Math.pow(t, 1.35) * (16 + 22 * fbm(x*0.032 + 2.1, z*0.035));
+ // LARGE PERIMETER MOUNTAIN RANGES (framing the 540x480m world)
+ if(z < -208){
+  const t = clamp((-208 - z)/32, 0, 1);
+  h += Math.pow(t, 1.35) * (18 + 24 * fbm(x*0.028 + 2.1, z*0.03));
  }
- // NW Tharsis Peak Massif (-188, -142)
- const pkNW = Math.hypot(x + 188, z + 142) / 52;
- if(pkNW < 1) h += Math.pow(1 - pkNW, 1.5) * (30 + 14 * fbm(x*0.05, z*0.05));
- // NE Elysium Spire Ridge (188, -138)
- const pkNE = Math.hypot(x - 188, z + 138) / 48;
- if(pkNE < 1) h += Math.pow(1 - pkNE, 1.45) * (24 + 14 * fbm(x*0.05+9, z*0.05));
- // East/West flank buttes (keep valleys open near z=0)
- if(Math.abs(x) > 184){
-  const tx = clamp((Math.abs(x) - 184)/26, 0, 1);
-  const valley = smooth((Math.abs(z) - 24)/36);
-  h += Math.pow(tx, 1.4) * valley * (12 + 12 * fbm(x*0.04, z*0.04+5));
+ const pkNW = Math.hypot(x + 252, z + 204) / 58;
+ if(pkNW < 1) h += Math.pow(1 - pkNW, 1.5) * (32 + 16 * fbm(x*0.05, z*0.05));
+ const pkNE = Math.hypot(x - 252, z + 204) / 54;
+ if(pkNE < 1) h += Math.pow(1 - pkNE, 1.45) * (28 + 14 * fbm(x*0.05+9, z*0.05));
+ if(Math.abs(x) > 246){
+  const tx = clamp((Math.abs(x) - 246)/28, 0, 1);
+  const valley = smooth((Math.abs(z) - 42)/40);
+  h += Math.pow(tx, 1.4) * valley * (14 + 14 * fbm(x*0.04, z*0.04+5));
  }
- // Low South Canyon Wall (keeps default camera sightline clear)
- if(z > 158){
-  const ts = clamp((z - 158)/22, 0, 1);
-  h += Math.pow(ts, 1.5) * (8 + 10 * fbm(x*0.038+3, z*0.038));
+ if(z > 214){
+  const ts = clamp((z - 214)/26, 0, 1);
+  h += Math.pow(ts, 1.5) * (10 + 12 * fbm(x*0.035+3, z*0.035));
  }
  return h;
 }
@@ -2057,14 +2061,14 @@ function buildPlotBorders(){
  plotBordersGroup=new THREE.Group();
  const borderMat=new THREE.LineBasicMaterial({color:0xf2a65a,transparent:true,opacity:.35});
  const lockedHatchMat=new THREE.LineBasicMaterial({color:0xf07062,transparent:true,opacity:.22});
- for(const x of[-140,-70,0,70,140]){
+ for(const x of[-180,-90,0,90,180]){
   const pts=[];
-  for(let z=-180;z<=180;z+=6)pts.push(new THREE.Vector3(x,terrainHeight(x,z)+.16,z));
+  for(let z=-240;z<=240;z+=8)pts.push(new THREE.Vector3(x,terrainHeight(x,z)+.16,z));
   plotBordersGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),borderMat));
  }
- for(const z of[-120,-60,0,60,120]){
+ for(const z of[-160,-80,0,80,160]){
   const pts=[];
-  for(let x=-210;x<=210;x+=6)pts.push(new THREE.Vector3(x,terrainHeight(x,z)+.16,z));
+  for(let x=-270;x<=270;x+=8)pts.push(new THREE.Vector3(x,terrainHeight(x,z)+.16,z));
   plotBordersGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),borderMat));
  }
  for(const p of LAND_PLOTS){
@@ -2132,38 +2136,36 @@ function buildTerrain(){
   return m;
  };
  // North Olympus Escarpment towering mountain wall
- for(let i=0;i<22;i++){
-  const x=-200+i*19+rr(-3,3), z=-170+rr(-4,4);
-  addMountain(x,z,rr(14,24),rr(16,38),i%3===0?peakMat:ridgeMat,rr(0.9,1.3),rr(0.55,0.85));
+ for(let i=0;i<26;i++){
+  const x=-258+i*20.5+rr(-3,3), z=-228+rr(-4,4);
+  addMountain(x,z,rr(16,28),rr(20,46),i%3===0?peakMat:ridgeMat,rr(0.95,1.35),rr(0.55,0.85));
  }
  // NW Tharsis Peak Massif
- addMountain(-194,-146,30,44,peakMat,1.15,0.9);
- addMountain(-172,-158,22,30,ridgeMat,1.0,0.85);
- addMountain(-200,-118,20,26,ridgeMat,0.95,0.9);
+ addMountain(-256,-208,34,52,peakMat,1.15,0.9);
+ addMountain(-230,-220,26,38,ridgeMat,1.0,0.85);
  // NE Elysium Spire Ridge
- addMountain(192,-142,28,38,peakMat,1.1,0.88);
- addMountain(172,-160,20,28,ridgeMat,1.05,0.8);
- addMountain(198,-112,18,24,ridgeMat,0.9,0.85);
- // East & West flank stratified buttes (leaving valleys open)
- for(const z of [-64, 134, 156]){
-  addMountain(-198,z,rr(14,20),rr(12,22),ridgeMat,0.85,1.1);
-  addMountain(198,z,rr(14,20),rr(12,22),ridgeMat,0.85,1.1);
+ addMountain(256,-208,32,48,peakMat,1.1,0.88);
+ addMountain(230,-220,24,36,ridgeMat,1.05,0.8);
+ // East & West flank stratified buttes (leaving crater valleys open)
+ for(const z of [-100, 100, 196]){
+  addMountain(-262,z,rr(16,22),rr(16,28),ridgeMat,0.85,1.1);
+  addMountain(262,z,rr(16,22),rr(16,28),ridgeMat,0.85,1.1);
  }
  // Low South Canyon bluffs (keeps default camera clear)
- for(let i=0;i<10;i++){
-  const x=-185+i*41+rr(-5,5), z=172+rr(-2,2);
-  addMountain(x,z,rr(12,19),rr(8,15),ridgeMat,1.15,0.55);
+ for(let i=0;i<12;i++){
+  const x=-240+i*43+rr(-5,5), z=230+rr(-2,2);
+  addMountain(x,z,rr(14,22),rr(10,18),ridgeMat,1.15,0.55);
  }
 
- const rockGeo=new THREE.DodecahedronGeometry(1,0);rockGeo.scale(1,.65,.85);const rocks=new THREE.InstancedMesh(rockGeo,MAT.rock,520);rocks.castShadow=true;rocks.receiveShadow=true;
+ const rockGeo=new THREE.DodecahedronGeometry(1,0);rockGeo.scale(1,.65,.85);const rocks=new THREE.InstancedMesh(rockGeo,MAT.rock,640);rocks.castShadow=true;rocks.receiveShadow=true;
  const blockedRock=(x,z)=>{
   if(Math.hypot(x,z)<38) return true;
-  for(const v of VILLAGES){ if(Math.hypot(x-v.cx,z-v.cz)<v.radius+4) return true; }
-  for(const hseg of HIGHWAYS){ if(distToSegment(x,z,hseg.x0,hseg.z0,hseg.x1,hseg.z1)<hseg.w*0.5+2.5) return true; }
+  for(const v of VILLAGES){ if(Math.hypot(x-v.cx,z-v.cz)<v.radius+6) return true; }
+  for(const hseg of HIGHWAYS){ if(distToSegment(x,z,hseg.x0,hseg.z0,hseg.x1,hseg.z1)<hseg.w*0.5+3) return true; }
   return false;
  };
- for(let i=0;i<520;i++){let x,z,tries=0;do{x=rr(-198,198);z=rr(-168,168);tries++}while(tries<14&&blockedRock(x,z));const s=rr(.22,1.55);tempObj.position.set(x,terrainHeight(x,z)+s*.24,z);tempObj.scale.set(s*rr(.8,1.45),s,s*rr(.75,1.35));tempObj.rotation.set(rr(-.2,.2),rr(0,6.28),rr(-.15,.15));tempObj.updateMatrix();rocks.setMatrixAt(i,tempObj.matrix);rocks.setColorAt(i,new THREE.Color().setHSL(rr(.035,.065),rr(.32,.52),rr(.24,.4)))}scene.add(rocks);
- const floor=mesh(new THREE.PlaneGeometry(2400,2400),new THREE.MeshStandardMaterial({color:0x251c1a,roughness:1}),scene,0,-8.5,0);floor.rotation.x=-Math.PI/2;floor.castShadow=false;
+ for(let i=0;i<640;i++){let x,z,tries=0;do{x=rr(-252,252);z=rr(-218,218);tries++}while(tries<14&&blockedRock(x,z));const s=rr(.25,1.75);tempObj.position.set(x,terrainHeight(x,z)+s*.24,z);tempObj.scale.set(s*rr(.8,1.45),s,s*rr(.75,1.35));tempObj.rotation.set(rr(-.2,.2),rr(0,6.28),rr(-.15,.15));tempObj.updateMatrix();rocks.setMatrixAt(i,tempObj.matrix);rocks.setColorAt(i,new THREE.Color().setHSL(rr(.035,.065),rr(.32,.52),rr(.24,.4)))}scene.add(rocks);
+ const floor=mesh(new THREE.PlaneGeometry(3200,3200),new THREE.MeshStandardMaterial({color:0x251c1a,roughness:1}),scene,0,-9.8,0);floor.rotation.x=-Math.PI/2;floor.castShadow=false;
  buildPlotBorders();
  buildHeatmapOverlay();
  buildSky();
@@ -2172,8 +2174,8 @@ let sky,stars,sunDirection=V3();
 function buildSky(){
  const uniforms={topColor:{value:new THREE.Color(0x9f7180)},horizonColor:{value:new THREE.Color(0xd99b77)},bottomColor:{value:new THREE.Color(0x5e3933)},sunDir:{value:V3(.4,.7,.2)},sunColor:{value:new THREE.Color(0xffe0ad)},night:{value:0}};
  const mat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms,vertexShader:`varying vec3 vDir;void main(){vDir=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying vec3 vDir;uniform vec3 topColor;uniform vec3 horizonColor;uniform vec3 bottomColor;uniform vec3 sunDir;uniform vec3 sunColor;uniform float night;void main(){float h=normalize(vDir).y;vec3 col=mix(horizonColor,topColor,pow(max(h,0.),.52));col=mix(col,bottomColor,smoothstep(0.,-.35,h));float sd=max(dot(normalize(vDir),normalize(sunDir)),0.);col+=sunColor*(pow(sd,1600.)*2.2+pow(sd,90.)*.16+pow(sd,8.)*.035)*(1.-night);gl_FragColor=vec4(col,1.);}`});
- sky=mesh(new THREE.SphereGeometry(820,32,20),mat,scene);sky.castShadow=false;sky.receiveShadow=false;
- const sg=new THREE.BufferGeometry(),sp=[];for(let i=0;i<580;i++){const a=rr(0,Math.PI*2),y=rr(.08,.95),r=720;sp.push(Math.cos(a)*r*Math.sqrt(1-y*y),y*r,Math.sin(a)*r*Math.sqrt(1-y*y))}sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0xf6dfd0,size:.8,transparent:true,opacity:0,depthWrite:false}));scene.add(stars);
+ sky=mesh(new THREE.SphereGeometry(1100,32,20),mat,scene);sky.castShadow=false;sky.receiveShadow=false;
+ const sg=new THREE.BufferGeometry(),sp=[];for(let i=0;i<680;i++){const a=rr(0,Math.PI*2),y=rr(.08,.95),r=980;sp.push(Math.cos(a)*r*Math.sqrt(1-y*y),y*r,Math.sin(a)*r*Math.sqrt(1-y*y))}sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0xf6dfd0,size:.85,transparent:true,opacity:0,depthWrite:false}));scene.add(stars);
  buildTerraFlora();
 }
 // Visual Terraforming Flora — single InstancedMesh blooming as state.terraform climbs
@@ -2660,7 +2662,7 @@ function restore(s){
     }
   buildPlotBorders();
   updateSectorCardUI();
-  Object.assign(state,{sandbox:!!s.state.sandbox,phase:clamp(+s.state.phase||0,0,1),sol:Math.max(1,+s.state.sol||1),solFraction:clamp(+s.state.solFraction||0,0,1),simTime:Math.max(0,+s.state.simTime||0),pop:clamp(+s.state.pop||1,1,140),growth:0,stormUntil:0,nextEvent:55,won:!!s.state.won});Object.assign(state.res,s.state.res);for(const k of Object.keys(state.res))state.res[k]=clamp(+state.res[k]||0,0,99999);nextId=Math.max(1,+s.nextId||1);coreId=+s.coreId||0;
+  Object.assign(state,{sandbox:!!s.state.sandbox,phase:clamp(+s.state.phase||0,0,1),sol:Math.max(1,+s.state.sol||1),solFraction:clamp(+s.state.solFraction||0,0,1),simTime:Math.max(0,+s.state.simTime||0),pop:clamp(+s.state.pop||1,1,240),growth:0,stormUntil:0,nextEvent:55,won:!!s.state.won});Object.assign(state.res,s.state.res);for(const k of Object.keys(state.res))state.res[k]=clamp(+state.res[k]||0,0,99999);nextId=Math.max(1,+s.nextId||1);coreId=+s.coreId||0;
   state.research=+s.state.research||0;
   state.terraform=clamp(+s.state.terraform||0,0,100);
   state.techUnlocked=s.state.techUnlocked||{};
@@ -2796,7 +2798,7 @@ function simulate(dtSol){
  const diffMult=state.difficulty==='survival'?1.6:state.difficulty==='builder'?0.4:1.0;
  calculateRates();const cap=capacities();for(const k of Object.keys(state.res))state.res[k]=clamp(state.res[k]+state.rates[k]*dtSol*(k==='power'?1:diffMult<1?diffMult:1),0,cap[k]);
  calculateRates();const balanced=state.rates.oxygen>=-.01&&state.rates.water>=-.01&&state.rates.food>=-.01&&state.res.oxygen>25&&state.res.water>20&&state.res.food>20&&state.res.power>2;
- const housing=pressurizedHousing();const growthMult=state.techUnlocked.faster_growth?1.5:1.0;if(balanced&&state.pop<housing&&state.pop<140){state.growth+=dtSol*1.55*growthMult;if(state.growth>=1){state.growth=0;state.pop++;logEvent(`Crew complement increased to ${state.pop}`,'POPULATION');toast('A new colonist joins ARES-1');audio.play('grow');syncAgents();if(state.pop>=100&&!state.sandbox&&!state.won)endGame(true)}}else state.growth=Math.max(0,state.growth-dtSol*.25);
+ const housing=pressurizedHousing();const growthMult=state.techUnlocked.faster_growth?1.5:1.0;if(balanced&&state.pop<housing&&state.pop<240){state.growth+=dtSol*1.55*growthMult;if(state.growth>=1){state.growth=0;state.pop++;logEvent(`Crew complement increased to ${state.pop}`,'POPULATION');toast('A new colonist joins ARES-1');audio.play('grow');syncAgents();if(state.pop>=180&&!state.sandbox&&!state.won)endGame(true)}}else state.growth=Math.max(0,state.growth-dtSol*.25);
  const depleted=Math.min(state.res.oxygen,state.res.water,state.res.food)<=.01;if(depleted&&!state.sandbox){state.critical+=dtSol;if(state.critical>.09){state.critical=0;state.pop=Math.max(0,state.pop-1);logEvent('Life support loss claimed a colonist','EMERGENCY');audio.play('alarm');syncAgents();if(state.pop<=0)endGame(false)}}else state.critical=Math.max(0,state.critical-dtSol);
  // Maintenance wear (Command Citadel & Drone Hangars reduce structural wear)
  const hasHQ=buildings.some(b=>b.type==='biodome_hq'&&b.operational);
@@ -3094,8 +3096,8 @@ function updateMinimap(){
  ctx.fillStyle='#141110';
  ctx.fillRect(0,0,w,h);
  
- const toX=x=>((x+210)/420)*w;
- const toY=z=>((z+180)/360)*h;
+ const toX=x=>((x+270)/540)*w;
+ const toY=z=>((z+240)/480)*h;
 
  // 1. Render 36 Sectors (6x6)
  for(const p of LAND_PLOTS){
@@ -3144,20 +3146,20 @@ function updateMinimap(){
  ctx.strokeStyle='rgba(242,166,90,0.45)';
  ctx.lineWidth=1.3;
  ctx.beginPath();
- ctx.arc(toX(0), toY(0), (34/420)*w, 0, Math.PI * 2);
+ ctx.arc(toX(0), toY(0), (34/540)*w, 0, Math.PI * 2);
  ctx.stroke();
  ctx.beginPath();
- ctx.arc(toX(0), toY(0), (64/420)*w, 0, Math.PI * 2);
+ ctx.arc(toX(0), toY(0), (64/540)*w, 0, Math.PI * 2);
  ctx.stroke();
  ctx.strokeStyle='rgba(242,166,90,0.26)';
  ctx.lineWidth=1;
  ctx.beginPath();
- ctx.arc(toX(0), toY(0), (86/420)*w, 0, Math.PI * 2);
+ ctx.arc(toX(0), toY(0), (86/540)*w, 0, Math.PI * 2);
  ctx.stroke();
  ctx.strokeStyle='rgba(85,226,207,0.28)';
  ctx.lineWidth=0.9;
  ctx.beginPath();
- ctx.arc(toX(0), toY(0), (118/420)*w, 0, Math.PI * 2);
+ ctx.arc(toX(0), toY(0), (118/540)*w, 0, Math.PI * 2);
  ctx.stroke();
  // Radial Spoke Avenues
  ctx.strokeStyle='rgba(242,166,90,0.35)';
@@ -3179,7 +3181,7 @@ function updateMinimap(){
  ctx.stroke();
  // Active Mining Craters
  for(const mc of MINING_CRATERS){
-  const cx=toX(mc.cx), cy=toY(mc.cz), cr=(mc.r/420)*w;
+  const cx=toX(mc.cx), cy=toY(mc.cz), cr=(mc.r/540)*w;
   ctx.beginPath();
   ctx.arc(cx, cy, cr, 0, Math.PI*2);
   ctx.fillStyle = mc.kind==='iron' ? 'rgba(232,133,72,0.16)' : 'rgba(106,213,255,0.16)';
@@ -3205,7 +3207,7 @@ function updateMinimap(){
 
  // 2. Render Ore Deposits
  for(const dep of ORE_DEPOSITS){
-  const cx=toX(dep.x),cy=toY(dep.z),cr=(dep.r/420)*w;
+  const cx=toX(dep.x),cy=toY(dep.z),cr=(dep.r/540)*w;
   ctx.beginPath();
   ctx.arc(cx,cy,Math.max(3,cr),0,Math.PI*2);
   ctx.fillStyle=dep.colorHex+'33';
@@ -4694,17 +4696,84 @@ function updateSun(){
  sky.material.uniforms.topColor.value.copy(top);sky.material.uniforms.horizonColor.value.copy(horizon);sky.material.uniforms.sunDir.value.copy(sunDirection);sky.material.uniforms.night.value=1-day;scene.fog.color.copy(horizon);scene.background.copy(horizon);stars.material.opacity=(1-day)*.75;
  const total=state.phase*24,hh=Math.floor(total)%24,mm=Math.floor((total-Math.floor(total))*60);$('clock').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');if(document.activeElement!==$('timeSlider'))$('timeSlider').value=Math.round(state.phase*1000);applyLights();
 }
+function flyToWorld(x, z, dist = null, elev = null){
+  const ty = terrainHeight(x, z);
+  const cx = clamp(x, WORLD.minX, WORLD.maxX);
+  const cz = clamp(z, WORLD.minZ, WORLD.maxZ);
+  const offset = camera.position.clone().sub(controls.target);
+  const d = dist !== null ? dist : clamp(offset.length(), 48, 220);
+  const yaw = Math.atan2(offset.x, offset.z);
+  const endY = elev !== null ? ty + elev : Math.max(ty + 28, Math.min(camera.position.y, 180));
+  const endPos = V3(cx + Math.sin(yaw) * d * 0.72, endY, cz + Math.cos(yaw) * d * 0.72);
+  trackingMode = null; _lastFollowPos = null; updateTrackingButtons();
+  camTransition = { startPos: camera.position.clone(), startTarget: controls.target.clone(), endPos, endTarget: V3(cx, ty + 2, cz), elapsed: 0, duration: 0.65 };
+}
+function updateCameraPan(dt){
+  if(walkMode || state.mode !== 'play') return;
+  const fwd = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
+  const side = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+  if(!fwd && !side) return;
+  camTransition = null;
+  trackingMode = null; _lastFollowPos = null; updateTrackingButtons();
+  const dist = camera.position.distanceTo(controls.target);
+  const speed = clamp(dist * 0.9, 32, 240) * (keys.ShiftLeft || keys.ShiftRight ? 1.9 : 1.0) * dt;
+  const forwardVec = V3();
+  camera.getWorldDirection(forwardVec);
+  forwardVec.y = 0;
+  if(forwardVec.lengthSq() > 0.0001) forwardVec.normalize();
+  const rightVec = V3().crossVectors(forwardVec, V3(0, 1, 0)).normalize();
+  const delta = forwardVec.multiplyScalar(fwd * speed).add(rightVec.multiplyScalar(side * speed));
+  controls.target.add(delta);
+  camera.position.add(delta);
+  // Clamp target inside playable Mars world bounds
+  const clampedX = clamp(controls.target.x, WORLD.minX, WORLD.maxX);
+  const clampedZ = clamp(controls.target.z, WORLD.minZ, WORLD.maxZ);
+  camera.position.x += clampedX - controls.target.x;
+  camera.position.z += clampedZ - controls.target.z;
+  controls.target.x = clampedX;
+  controls.target.z = clampedZ;
+}
+// Trackpad horizontal scroll & Shift+Wheel pans effortlessly across the whole map
+canvas.addEventListener('wheel', e => {
+  if(walkMode) return;
+  if(Math.abs(e.deltaX) > 2 || e.shiftKey){
+    e.preventDefault();
+    e.stopPropagation();
+    camTransition = null;
+    trackingMode = null; _lastFollowPos = null; updateTrackingButtons();
+    const dist = camera.position.distanceTo(controls.target);
+    const scale = clamp(dist * 0.0018, 0.08, 0.55);
+    const forwardVec = V3();
+    camera.getWorldDirection(forwardVec);
+    forwardVec.y = 0;
+    if(forwardVec.lengthSq() > 0.0001) forwardVec.normalize();
+    const rightVec = V3().crossVectors(forwardVec, V3(0, 1, 0)).normalize();
+    const dx = e.shiftKey && Math.abs(e.deltaX) < 2 ? e.deltaY : e.deltaX;
+    const dz = e.shiftKey ? 0 : (Math.abs(e.deltaX) > 2 ? e.deltaY * 0.5 : 0);
+    const delta = rightVec.multiplyScalar(dx * scale).add(forwardVec.multiplyScalar(-dz * scale));
+    controls.target.add(delta);
+    camera.position.add(delta);
+    const clampedX = clamp(controls.target.x, WORLD.minX, WORLD.maxX);
+    const clampedZ = clamp(controls.target.z, WORLD.minZ, WORLD.maxZ);
+    camera.position.x += clampedX - controls.target.x;
+    camera.position.z += clampedZ - controls.target.z;
+    controls.target.x = clampedX;
+    controls.target.z = clampedZ;
+  }
+}, { passive: false, capture: true });
+
 const PRESETS={
- '1':()=>setView(V3(0,2,0),V3(0,210,245)),             // Full overview — villages, craters & peaks
- '2':()=>setView(V3(0,0,0),V3(28,30,36)),              // Crown close-up
- '3':()=>setView(V3(-62,2,30),V3(-102,42,58)),         // SW Mining & Maglev districts
- '4':()=>setView(V3(-144,2,-96),V3(-178,42,-48)),      // Solis Ridge Village (Solar Terrace)
- '5':()=>setView(V3(0,0,0),V3(.1,390,.1)),             // Blueprint top-down (420x360)
- '6':()=>setView(V3(82,0,0),V3(106,36,38)),            // Spaceport & Mass Driver terminal
- '7':()=>setView(V3(0,2,0),V3(0,260,305)),             // Outer Frontier Panorama
- '8':()=>setView(V3(-148,-4,78),V3(-96,42,126)),       // West Iron Quarry Crater & Cranes
- '9':()=>setView(V3(150,-4,-72),V3(96,40,-18))         // East Ice & Mineral Crater
+ '1':()=>setView(V3(0,2,0),V3(0,260,310)),              // Full overview — all 5 cities & craters
+ '2':()=>setView(V3(0,0,0),V3(38,44,48)),               // The Crown close-up
+ '3':()=>setView(V3(-168,0,128),V3(-206,72,226)),       // Tharsis Foundry (Full Industrial City)
+ '4':()=>setView(V3(-172,2,-132),V3(-212,72,-34)),      // Solis Ridge (Full Solar Terrace City)
+ '5':()=>setView(V3(0,0,0),V3(.1,520,.1)),              // Blueprint top-down (540x480)
+ '6':()=>setView(V3(172,2,-132),V3(212,72,-34)),        // Elysium Haven (Full Science City)
+ '7':()=>setView(V3(172,0,128),V3(212,72,226)),         // Kasei Gardens (Full Eco-Park City)
+ '8':()=>setView(V3(-208,-4,0),V3(-148,48,64)),         // West Iron Quarry Crater & Cranes
+ '9':()=>setView(V3(208,-4,0),V3(148,48,64))            // East Ice & Mineral Crater
 };
+window.PRESETS=PRESETS;
 function setView(target,pos){if(walkMode){walkMode=false;controls.enabled=true;document.body.classList.remove('walking');$('walkBtn').classList.remove('on');}camTransition=null;trackingMode=null;_lastFollowPos=null;controls.minDistance=12;updateTrackingButtons();controls.target.copy(target);camera.position.copy(pos);controls.update()}
 function resetView(){PRESETS['1']();toast('Overview camera')}
 let walkMode=false,walkYaw=0,walkPitch=-.08,walkPos=V3(),walkDragging=false,lastWalkX=0,lastWalkY=0;
@@ -4872,9 +4941,11 @@ window.switchGuideTab=function(tab){
  $('minimapCanvas').onclick=e=>{
   const rect=$('minimapCanvas').getBoundingClientRect();
   const mx=e.clientX-rect.left,my=e.clientY-rect.top;
-  const wx=(mx/rect.width)*420-210,wz=(my/rect.height)*360-180;
+  const wx=(mx/rect.width)*540-270,wz=(my/rect.height)*480-240;
   const plot=getPlotAt(wx,wz);
   if(plot)selectPlot(plot.id);
+  // Click anywhere on the radar minimap to smoothly scroll the camera there!
+  flyToWorld(wx, wz);
  };
 
 $('deployRoverBtn').onclick=deployRover;
@@ -5062,51 +5133,122 @@ const PREBUILT_BASE = [
   ['pylon', 20, 76, 0, { district: 'POWER' }],
   ['pylon', -20, 76, 0, { district: 'POWER' }],
 
-  // ==================== 6. OUTER VILLAGE 1: SOLIS RIDGE (-144, -96) · ORTHOGONAL SOLAR TERRACE ====================
-  ['habitat', -156, -112, 0, { district: 'SOLIS RIDGE' }],
-  ['tunnel', -148, -112, 0, { district: 'SOLIS RIDGE' }],
-  ['outpost', -140, -112, 0, { district: 'SOLIS RIDGE' }],
-  ['greenhouse', -124, -112, 0, { district: 'SOLIS RIDGE' }],
-  ['habitat', -156, -80, 0, { district: 'SOLIS RIDGE' }],
-  ['tunnel', -148, -80, 0, { district: 'SOLIS RIDGE' }],
-  ['canteen', -140, -80, 0, { district: 'SOLIS RIDGE' }],
-  ['outpost', -128, -80, 0, { district: 'SOLIS RIDGE' }],
-  ['pylon', -164, -96, 0, { district: 'SOLIS RIDGE' }],
-  ['pylon', -120, -96, 0, { district: 'SOLIS RIDGE' }],
+  // ==================== 6. FULL CITY 1: SOLIS RIDGE (-172, -132) · ORTHOGONAL SOLAR CITY (23 modules) ====================
+  ['biodome_hq', -172, -132, 0, { district: 'SOLIS RIDGE' }],
+  // NW Quarter
+  ['habitat', -200, -160, 0, { district: 'SOLIS RIDGE' }],
+  ['tunnel', -192, -160, 0, { district: 'SOLIS RIDGE' }],
+  ['habitat', -184, -160, 0, { district: 'SOLIS RIDGE' }],
+  ['solar', -200, -144, 0, { district: 'SOLIS RIDGE' }],
+  ['battery', -184, -144, 0, { district: 'SOLIS RIDGE' }],
+  // NE Quarter
+  ['greenhouse', -156, -160, 0, { district: 'SOLIS RIDGE' }],
+  ['solar', -140, -160, 0, { district: 'SOLIS RIDGE' }],
+  ['outpost', -160, -144, 0, { district: 'SOLIS RIDGE' }],
+  ['canteen', -144, -144, 0, { district: 'SOLIS RIDGE' }],
+  // SW Quarter
+  ['solar', -200, -120, 0, { district: 'SOLIS RIDGE' }],
+  ['outpost', -184, -120, 0, { district: 'SOLIS RIDGE' }],
+  ['habitat', -200, -104, 0, { district: 'SOLIS RIDGE' }],
+  ['tunnel', -192, -104, 0, { district: 'SOLIS RIDGE' }],
+  ['habitat', -184, -104, 0, { district: 'SOLIS RIDGE' }],
+  // SE Quarter
+  ['hydro', -160, -120, 0, { district: 'SOLIS RIDGE' }],
+  ['medical', -144, -120, 0, { district: 'SOLIS RIDGE' }],
+  ['greenhouse', -156, -104, 0, { district: 'SOLIS RIDGE' }],
+  ['substation', -140, -104, 0, { district: 'SOLIS RIDGE' }],
+  // Cardinal Pylons
+  ['pylon', -208, -132, 0, { district: 'SOLIS RIDGE' }],
+  ['pylon', -136, -132, 0, { district: 'SOLIS RIDGE' }],
+  ['pylon', -172, -168, 0, { district: 'SOLIS RIDGE' }],
+  ['pylon', -172, -96, 0, { district: 'SOLIS RIDGE' }],
 
-  // ==================== 7. OUTER VILLAGE 2: KASEI GARDENS (144, 88) · CLUSTERED ECO-PARK ====================
-  ['greenwall', 144, 88, 0, { district: 'KASEI GARDENS' }],
-  ['habitat', 128, 68, 0, { district: 'KASEI GARDENS' }],
-  ['hydro', 144, 68, 0, { district: 'KASEI GARDENS' }],
-  ['habitat', 160, 68, 0, { district: 'KASEI GARDENS' }],
-  ['outpost', 128, 108, 0, { district: 'KASEI GARDENS' }],
-  ['rec', 144, 108, 0, { district: 'KASEI GARDENS' }],
-  ['outpost', 160, 108, 0, { district: 'KASEI GARDENS' }],
-  ['medical', 164, 88, 0, { district: 'KASEI GARDENS' }],
-  ['pylon', 124, 88, 0, { district: 'KASEI GARDENS' }],
-  ['pylon', 172, 88, 0, { district: 'KASEI GARDENS' }],
+  // ==================== 7. FULL CITY 2: ELYSIUM HAVEN (172, -132) · CRESCENT SCIENCE CITY (23 modules) ====================
+  ['observatory', 172, -132, 0, { district: 'ELYSIUM HAVEN' }],
+  // NW Quarter
+  ['lab', 148, -160, 0, { district: 'ELYSIUM HAVEN' }],
+  ['antenna', 164, -160, 0, { district: 'ELYSIUM HAVEN' }],
+  ['habitat', 144, -144, 0, { district: 'ELYSIUM HAVEN' }],
+  ['tunnel', 152, -144, 0, { district: 'ELYSIUM HAVEN' }],
+  ['recycler', 160, -144, 0, { district: 'ELYSIUM HAVEN' }],
+  // NE Quarter
+  ['lab', 188, -160, 0, { district: 'ELYSIUM HAVEN' }],
+  ['radar', 204, -160, 0, { district: 'ELYSIUM HAVEN' }],
+  ['habitat', 188, -144, 0, { district: 'ELYSIUM HAVEN' }],
+  ['tunnel', 196, -144, 0, { district: 'ELYSIUM HAVEN' }],
+  ['outpost', 204, -144, 0, { district: 'ELYSIUM HAVEN' }],
+  // SW Quarter
+  ['habitat', 144, -120, 0, { district: 'ELYSIUM HAVEN' }],
+  ['medical', 160, -120, 0, { district: 'ELYSIUM HAVEN' }],
+  ['greenhouse', 148, -104, 0, { district: 'ELYSIUM HAVEN' }],
+  ['battery', 164, -104, 0, { district: 'ELYSIUM HAVEN' }],
+  // SE Quarter
+  ['outpost', 188, -120, 0, { district: 'ELYSIUM HAVEN' }],
+  ['habitat', 204, -120, 0, { district: 'ELYSIUM HAVEN' }],
+  ['terraformer', 188, -100, 0, { district: 'ELYSIUM HAVEN' }],
+  ['substation', 204, -104, 0, { district: 'ELYSIUM HAVEN' }],
+  // Cardinal Pylons
+  ['pylon', 136, -132, 0, { district: 'ELYSIUM HAVEN' }],
+  ['pylon', 212, -132, 0, { district: 'ELYSIUM HAVEN' }],
+  ['pylon', 172, -168, 0, { district: 'ELYSIUM HAVEN' }],
+  ['pylon', 172, -96, 0, { district: 'ELYSIUM HAVEN' }],
 
-  // ==================== 8. OUTER VILLAGE 3: THARSIS FOUNDRY (-80, 136) · LINEAR BOULEVARD SPINE ====================
-  ['habitat', -100, 124, 0, { district: 'THARSIS FOUNDRY' }],
-  ['outpost', -88, 124, 0, { district: 'THARSIS FOUNDRY' }],
-  ['outpost', -72, 124, 0, { district: 'THARSIS FOUNDRY' }],
-  ['habitat', -60, 124, 0, { district: 'THARSIS FOUNDRY' }],
-  ['regolith', -96, 148, 0, { district: 'THARSIS FOUNDRY' }],
-  ['garage', -76, 148, 0, { district: 'THARSIS FOUNDRY' }],
-  ['depot', -56, 148, 0, { district: 'THARSIS FOUNDRY' }],
-  ['pylon', -108, 136, 0, { district: 'THARSIS FOUNDRY' }],
-  ['pylon', -44, 136, 0, { district: 'THARSIS FOUNDRY' }],
+  // ==================== 8. FULL CITY 3: THARSIS FOUNDRY (-168, 128) · INDUSTRIAL BOULEVARD CITY (22 modules) ====================
+  // North Residential Row 1
+  ['habitat', -196, 96, 0, { district: 'THARSIS FOUNDRY' }],
+  ['tunnel', -188, 96, 0, { district: 'THARSIS FOUNDRY' }],
+  ['habitat', -180, 96, 0, { district: 'THARSIS FOUNDRY' }],
+  ['canteen', -164, 96, 0, { district: 'THARSIS FOUNDRY' }],
+  ['medical', -148, 96, 0, { district: 'THARSIS FOUNDRY' }],
+  ['outpost', -136, 96, 0, { district: 'THARSIS FOUNDRY' }],
+  // North Residential Row 2
+  ['outpost', -196, 112, 0, { district: 'THARSIS FOUNDRY' }],
+  ['habitat', -180, 112, 0, { district: 'THARSIS FOUNDRY' }],
+  ['rec', -160, 112, 0, { district: 'THARSIS FOUNDRY' }],
+  ['habitat', -140, 112, 0, { district: 'THARSIS FOUNDRY' }],
+  // South Heavy Industry Row 1
+  ['regolith', -196, 144, 0, { district: 'THARSIS FOUNDRY' }],
+  ['processor', -180, 144, 0, { district: 'THARSIS FOUNDRY' }],
+  ['garage', -160, 144, 0, { district: 'THARSIS FOUNDRY' }],
+  ['furnace', -140, 144, 0, { district: 'THARSIS FOUNDRY' }],
+  // South Logistics Row 2
+  ['depot', -196, 160, 0, { district: 'THARSIS FOUNDRY' }],
+  ['storage', -180, 160, 0, { district: 'THARSIS FOUNDRY' }],
+  ['rail_depot', -160, 160, 0, { district: 'THARSIS FOUNDRY' }],
+  ['battery', -140, 160, 0, { district: 'THARSIS FOUNDRY' }],
+  // Freight Boulevard Pylons
+  ['pylon', -208, 128, 0, { district: 'THARSIS FOUNDRY' }],
+  ['pylon', -172, 128, 0, { district: 'THARSIS FOUNDRY' }],
+  ['pylon', -132, 128, 0, { district: 'THARSIS FOUNDRY' }],
+  ['pylon', -124, 144, 0, { district: 'THARSIS FOUNDRY' }],
 
-  // ==================== 9. OUTER VILLAGE 4: ELYSIUM HAVEN (76, -132) · CRESCENT SCIENCE ENCLAVE ====================
-  ['observatory', 76, -144, 0, { district: 'ELYSIUM HAVEN' }],
-  ['lab', 56, -140, 0, { district: 'ELYSIUM HAVEN' }],
-  ['antenna', 96, -140, 0, { district: 'ELYSIUM HAVEN' }],
-  ['habitat', 48, -124, 0, { district: 'ELYSIUM HAVEN' }],
-  ['recycler', 60, -120, 0, { district: 'ELYSIUM HAVEN' }],
-  ['outpost', 76, -120, 0, { district: 'ELYSIUM HAVEN' }],
-  ['habitat', 100, -124, 0, { district: 'ELYSIUM HAVEN' }],
-  ['pylon', 40, -132, 0, { district: 'ELYSIUM HAVEN' }],
-  ['pylon', 108, -132, 0, { district: 'ELYSIUM HAVEN' }]
+  // ==================== 9. FULL CITY 4: KASEI GARDENS (172, 128) · RADIAL ECO-PARK CITY (23 modules) ====================
+  ['greenwall', 172, 128, 0, { district: 'KASEI GARDENS' }],
+  // North Garden Arc
+  ['habitat', 144, 96, 0, { district: 'KASEI GARDENS' }],
+  ['greenhouse', 160, 96, 0, { district: 'KASEI GARDENS' }],
+  ['hydro', 176, 96, 0, { district: 'KASEI GARDENS' }],
+  ['greenhouse', 192, 96, 0, { district: 'KASEI GARDENS' }],
+  ['habitat', 208, 96, 0, { district: 'KASEI GARDENS' }],
+  ['outpost', 144, 112, 0, { district: 'KASEI GARDENS' }],
+  ['hydro', 156, 112, 0, { district: 'KASEI GARDENS' }],
+  ['medical', 188, 112, 0, { district: 'KASEI GARDENS' }],
+  ['outpost', 204, 112, 0, { district: 'KASEI GARDENS' }],
+  // South Eco Arc
+  ['habitat', 144, 144, 0, { district: 'KASEI GARDENS' }],
+  ['canteen', 156, 144, 0, { district: 'KASEI GARDENS' }],
+  ['recycler', 188, 144, 0, { district: 'KASEI GARDENS' }],
+  ['habitat', 204, 144, 0, { district: 'KASEI GARDENS' }],
+  ['rec', 152, 160, 0, { district: 'KASEI GARDENS' }],
+  ['greenhouse', 172, 160, 0, { district: 'KASEI GARDENS' }],
+  ['rec', 192, 160, 0, { district: 'KASEI GARDENS' }],
+  // Eco Gate Pylons & Turbines
+  ['pylon', 136, 128, 0, { district: 'KASEI GARDENS' }],
+  ['pylon', 152, 128, 0, { district: 'KASEI GARDENS' }],
+  ['pylon', 192, 128, 0, { district: 'KASEI GARDENS' }],
+  ['pylon', 212, 128, 0, { district: 'KASEI GARDENS' }],
+  ['wind', 144, 128, 0, { district: 'KASEI GARDENS' }],
+  ['wind', 200, 128, 0, { district: 'KASEI GARDENS' }]
 ];
 
 const KEEP_TYPES = ['habitat', 'landing', 'solar', 'tunnel'];
@@ -5687,37 +5829,55 @@ function buildInfrastructure(){
     }
   }
 
-  // Unique architectural plaza pads for each outer village style
-  // Solis Ridge: crisp white & cyan orthogonal terrace
-  const svY = terrainHeight(-144, -96) + 0.05;
-  const solisPlaza = new THREE.Mesh(new THREE.PlaneGeometry(46, 16), MAT.walkway);
-  solisPlaza.rotation.x = -Math.PI / 2; solisPlaza.position.set(-144, svY, -96);
-  infraGroup.add(solisPlaza);
-  for(const lx of [-158, -148, -138, -128]){
-    cyl(infraGroup, MAT.ivory, lx, svY+1.6, -96, 0.14, 3.2, 8);
-    lightMesh(infraGroup, lx, svY+3.3, -96, 0.35, 0.2, 0.35, MAT.cyan);
+  // Unique full-scale architectural street grids & plazas for each city
+  // 1. Solis Ridge (-172, -132): Orthogonal cross-avenue solar grid
+  const svY = terrainHeight(-172, -132) + 0.05;
+  for(const [w, d] of [[86, 8], [8, 86]]){
+    const ave = new THREE.Mesh(new THREE.PlaneGeometry(w, d), MAT.walkway);
+    ave.rotation.x = -Math.PI / 2; ave.position.set(-172, svY, -132);
+    infraGroup.add(ave);
   }
-  // Kasei Gardens: circular emerald eco-ring park
-  const kvY = terrainHeight(144, 88) + 0.05;
-  const kaseiRing = new THREE.Mesh(new THREE.RingGeometry(11.5, 14.5, 32), MAT.green);
-  kaseiRing.rotation.x = -Math.PI / 2; kaseiRing.position.set(144, kvY, 88);
-  infraGroup.add(kaseiRing);
-  const kaseiPath = new THREE.Mesh(new THREE.RingGeometry(14.5, 16.5, 32), MAT.walkway);
-  kaseiPath.rotation.x = -Math.PI / 2; kaseiPath.position.set(144, kvY+0.01, 88);
-  infraGroup.add(kaseiPath);
-  // Tharsis Foundry: linear industrial boulevard spine
-  const tvY = terrainHeight(-80, 136) + 0.05;
-  const tharsisRoad = new THREE.Mesh(new THREE.PlaneGeometry(66, 7.2), MAT.asphalt);
-  tharsisRoad.rotation.x = -Math.PI / 2; tharsisRoad.position.set(-80, tvY, 136);
+  const solisBorder = new THREE.Mesh(new THREE.RingGeometry(43.5, 45.5, 4), MAT.marking);
+  solisBorder.rotation.x = -Math.PI / 2; solisBorder.rotation.z = Math.PI / 4;
+  solisBorder.position.set(-172, svY + 0.01, -132);
+  infraGroup.add(solisBorder);
+  for(const [lx, lz] of [[-196,-132],[-148,-132],[-172,-156],[-172,-108]]){
+    cyl(infraGroup, MAT.ivory, lx, svY+2.0, lz, 0.16, 4.0, 8);
+    lightMesh(infraGroup, lx, svY+4.1, lz, 0.4, 0.25, 0.4, MAT.cyan);
+  }
+
+  // 2. Elysium Haven (172, -132): Concentric circular science promenade
+  const evY = terrainHeight(172, -132) + 0.05;
+  const elysiumRing = new THREE.Mesh(new THREE.RingGeometry(20, 23, 48), MAT.walkway);
+  elysiumRing.rotation.x = -Math.PI / 2; elysiumRing.position.set(172, evY, -132);
+  infraGroup.add(elysiumRing);
+  const elysiumOuter = new THREE.Mesh(new THREE.RingGeometry(41, 43.5, 48), MAT.asphalt);
+  elysiumOuter.rotation.x = -Math.PI / 2; elysiumOuter.position.set(172, evY + 0.01, -132);
+  infraGroup.add(elysiumOuter);
+
+  // 3. Tharsis Foundry (-168, 128): Twin-boulevard industrial freight spine
+  const tvY = terrainHeight(-168, 128) + 0.05;
+  const tharsisRoad = new THREE.Mesh(new THREE.PlaneGeometry(92, 9.5), MAT.asphalt);
+  tharsisRoad.rotation.x = -Math.PI / 2; tharsisRoad.position.set(-168, tvY, 128);
   infraGroup.add(tharsisRoad);
-  const tharsisDash = new THREE.Mesh(new THREE.PlaneGeometry(62, 0.28), MAT.marking);
-  tharsisDash.rotation.x = -Math.PI / 2; tharsisDash.position.set(-80, tvY+0.012, 136);
+  const tharsisDash = new THREE.Mesh(new THREE.PlaneGeometry(86, 0.35), MAT.marking);
+  tharsisDash.rotation.x = -Math.PI / 2; tharsisDash.position.set(-168, tvY + 0.015, 128);
   infraGroup.add(tharsisDash);
-  // Elysium Haven: curved crescent science amphitheater arc
-  const evY = terrainHeight(76, -132) + 0.05;
-  const elysiumArc = new THREE.Mesh(new THREE.RingGeometry(13, 16.5, 28, 1, Math.PI*0.15, Math.PI*0.7), MAT.walkway);
-  elysiumArc.rotation.x = -Math.PI / 2; elysiumArc.position.set(76, evY, -132);
-  infraGroup.add(elysiumArc);
+  const tharsisCross = new THREE.Mesh(new THREE.PlaneGeometry(7, 82), MAT.asphalt);
+  tharsisCross.rotation.x = -Math.PI / 2; tharsisCross.position.set(-168, tvY - 0.005, 128);
+  infraGroup.add(tharsisCross);
+
+  // 4. Kasei Gardens (172, 128): Radial emerald eco-park rings
+  const kvY = terrainHeight(172, 128) + 0.05;
+  const kaseiGreen = new THREE.Mesh(new THREE.RingGeometry(12, 22, 48), MAT.green);
+  kaseiGreen.rotation.x = -Math.PI / 2; kaseiGreen.position.set(172, kvY, 128);
+  infraGroup.add(kaseiGreen);
+  const kaseiWalk = new THREE.Mesh(new THREE.RingGeometry(22, 25, 48), MAT.walkway);
+  kaseiWalk.rotation.x = -Math.PI / 2; kaseiWalk.position.set(172, kvY + 0.01, 128);
+  infraGroup.add(kaseiWalk);
+  const kaseiOuter = new THREE.Mesh(new THREE.RingGeometry(42, 44.8, 48), MAT.walkway);
+  kaseiOuter.rotation.x = -Math.PI / 2; kaseiOuter.position.set(172, kvY + 0.01, 128);
+  infraGroup.add(kaseiOuter);
 
   // Heavy mining craters & machinery
   buildMiningCraters(infraGroup);
@@ -5728,18 +5888,14 @@ function buildInfrastructure(){
   districtLabelsGroup = new THREE.Group();
   districtLabelsGroup.name = 'district_labels';
   const circularDistrictMarkers = [
-    { text: 'THE CROWN · CENTRAL COMMAND DOME', x: 0, z: 0, color: '#55e2cf' },
-    { text: 'LIFE SUPPORT & ATMO SECTOR', x: 0, z: -28, color: '#8ed6ad' },
-    { text: 'POWER GENERATION ARC', x: -38, z: 20, color: '#f2a65a' },
-    { text: 'INDUSTRIAL & MINING PARK', x: 0, z: 28, color: '#ffd277' },
+    { text: 'THE CROWN · CENTRAL COMMAND CITY', x: 0, z: 0, color: '#55e2cf' },
     { text: 'ARES SPACEPORT TERMINAL', x: 78, z: 0, color: '#6ad5ff' },
-    { text: 'COMMS & PLANETARY RESEARCH', x: 28, z: -28, color: '#c988e8' },
-    { text: 'SOLIS RIDGE · SOLAR TERRACE VILLAGE', x: -144, z: -96, color: '#6ad5ff' },
-    { text: 'KASEI GARDENS · ECO-PARK VILLAGE', x: 144, z: 88, color: '#77e5aa' },
-    { text: 'THARSIS FOUNDRY · INDUSTRIAL VILLAGE', x: -80, z: 136, color: '#f2a65a' },
-    { text: 'ELYSIUM HAVEN · SCIENCE ENCLAVE', x: 76, z: -132, color: '#c988e8' },
-    { text: 'WEST IRON QUARRY CRATER · HEAVY MINING', x: -148, z: 78, color: '#e88548' },
-    { text: 'EAST ICE & MINERAL CRATER · CRYO OPS', x: 150, z: -72, color: '#6ad5ff' }
+    { text: 'SOLIS RIDGE · SOLAR TERRACE CITY', x: -172, z: -132, color: '#6ad5ff' },
+    { text: 'ELYSIUM HAVEN · SCIENCE CITY', x: 172, z: -132, color: '#c988e8' },
+    { text: 'THARSIS FOUNDRY · INDUSTRIAL CITY', x: -168, z: 128, color: '#f2a65a' },
+    { text: 'KASEI GARDENS · ECO-PARK CITY', x: 172, z: 128, color: '#77e5aa' },
+    { text: 'WEST IRON QUARRY CRATER · HEAVY MINING', x: -208, z: 0, color: '#e88548' },
+    { text: 'EAST ICE & MINERAL CRATER · CRYO OPS', x: 208, z: 0, color: '#6ad5ff' }
   ];
 
   for(const dm of circularDistrictMarkers){
@@ -5849,10 +6005,10 @@ function restorePrebuiltBase(){
   buildInfrastructure();
 
   state.startMode = 'prebuilt';
-  state.pop = 68;
+  state.pop = 96;
   Object.assign(state.res, {
-    materials: 520, power: 320, oxygen: 260, water: 240, food: 240,
-    waterIce: 120, ironOre: 120, co2: 110
+    materials: 680, power: 420, oxygen: 340, water: 300, food: 320,
+    waterIce: 160, ironOre: 160, co2: 140
   });
 
   ensureColonistsRoster();
@@ -5898,8 +6054,8 @@ function initialBase(){
  for(const [type,x,z,rot,opt] of PREBUILT_BASE) addBuilding(type,x,z,rot,{...opt,defer:true});
  buildInfrastructure();
  state.startMode = state.startMode || 'prebuilt';
- state.pop = 68;
- Object.assign(state.res, { materials: 520, power: 320, oxygen: 260, water: 240, food: 240, waterIce: 120, ironOre: 120, co2: 110 });
+ state.pop = 96;
+ Object.assign(state.res, { materials: 680, power: 420, oxygen: 340, water: 300, food: 320, waterIce: 160, ironOre: 160, co2: 140 });
  ensureColonistsRoster();
  roverRoute = new THREE.CatmullRomCurve3([
     V3(20, 0.15, 36),   // South Inner Ring Gate exit
@@ -5924,7 +6080,7 @@ function initialBase(){
   ], true, 'catmullrom', 0.25);
  afterBaseChange();applyLights();updateSun();
 }
-function resetGame(){Object.assign(state,{mode:'play',sandbox:false,paused:false,speed:1,phase:.32,sol:1,solFraction:.32,simTime:0,pop:6,growth:0,storm:0,stormUntil:0,meteorUntil:0,nextEvent:55,selected:null,buildType:null,critical:0,won:false,research:0,terraform:0,techUnlocked:{},milestones:new Set(),expeditionTimer:0,activeExpedition:null,tradeTimer:0,_hadStorm:false,_expeditionsDone:0,_tradesDone:0,_meteorsIntercepted:0,_tfMilestones:new Set(),powerPriority:'balanced',history:{pop:[],power:[],materials:[],terraform:[]}});Object.assign(state.res,{power:130,oxygen:180,water:140,food:150,materials:320});state.unlockedPlots=new Set(['A4','A5','B1','B2','B3','B4','B5','C2','C3','C4','C5','D2','D3','D4','D5','E1','E2','E3','E4','E5','E6','F2','F3']);state.selectedPlot='C3';clearPreviewLines();buildPlotBorders();updateTerraFlora();updateSectorCardUI();updateMinimap();if(ghost){scene.remove(ghost);disposeGroup(ghost);ghost.userData.ghostMat.dispose();ghost=null}selectBuilding(null);selectBuild(null);initialBase();$('speedBtn').textContent='1×';$('pauseBtn').textContent='PAUSE';$('pauseBtn').classList.remove('on');updateModeUI();resetView();toast('New ARES-1 mission established');logEvent('Base systems restarted','SYSTEM')}
+function resetGame(){Object.assign(state,{mode:'play',sandbox:false,paused:false,speed:1,phase:.32,sol:1,solFraction:.32,simTime:0,pop:6,growth:0,storm:0,stormUntil:0,meteorUntil:0,nextEvent:55,selected:null,buildType:null,critical:0,won:false,research:0,terraform:0,techUnlocked:{},milestones:new Set(),expeditionTimer:0,activeExpedition:null,tradeTimer:0,_hadStorm:false,_expeditionsDone:0,_tradesDone:0,_meteorsIntercepted:0,_tfMilestones:new Set(),powerPriority:'balanced',history:{pop:[],power:[],materials:[],terraform:[]}});Object.assign(state.res,{power:130,oxygen:180,water:140,food:150,materials:320});state.unlockedPlots=new Set(['A1','A2','A5','A6','B1','B2','B3','B4','B5','B6','C1','C2','C3','C4','C5','C6','D1','D2','D3','D4','D5','D6','E1','E2','E3','E4','E5','E6','F1','F2','F5','F6']);state.selectedPlot='C3';clearPreviewLines();buildPlotBorders();updateTerraFlora();updateSectorCardUI();updateMinimap();if(ghost){scene.remove(ghost);disposeGroup(ghost);ghost.userData.ghostMat.dispose();ghost=null}selectBuilding(null);selectBuild(null);initialBase();$('speedBtn').textContent='1×';$('pauseBtn').textContent='PAUSE';$('pauseBtn').classList.remove('on');updateModeUI();resetView();toast('New ARES-1 mission established');logEvent('Base systems restarted','SYSTEM')}
 async function init(){
  try{
   $('loadStatus').textContent='SCULPTING UTOPIA PLANITIA';$('loadFill').style.width='14%';await frame();buildTerrain();
@@ -5987,7 +6143,7 @@ function loop(now){requestAnimationFrame(loop);let dt=Math.min(.05,Math.max(0,(n
   } else {
     selectionRing.material.opacity = 0;
   }
-  if(walkMode)updateWalk(dt);else controls.update();
+  if(walkMode)updateWalk(dt);else{updateCameraPan(dt);controls.update();}
  // A single conservative quality step protects fill rate on dense mobile screens.
  if(qualityTimer>8&&frameEMA>31&&renderer.getPixelRatio()>1.3){renderer.setPixelRatio(1.25);composer.setPixelRatio(1.25);sun.shadow.mapSize.set(1024,1024);sun.shadow.map?.dispose();qualityTimer=-9999}
  if(state.bloom)composer.render();else renderer.render(scene,camera);
