@@ -800,6 +800,253 @@
 #buildStatusBadge.ok{display:inline;background:rgba(142,214,173,.16);color:var(--green);border:1px solid rgba(142,214,173,.4)}
 #buildStatusBadge.bad{display:inline;background:rgba(240,128,112,.16);color:var(--red);border:1px solid rgba(240,128,112,.4)}
 @media(max-width:700px){#techPanel{right:8px;top:auto;bottom:130px;width:calc(100vw - 16px)}.spark-grid,.exp-grid{grid-template-columns:1fr}}
+
+/* ==================== CLEAN GAMING FRONT PAGE & ZERO-OVERLAP HUD ==================== */
+/* 1. Front Page / Landing Screen */
+#loading{
+  background:
+    radial-gradient(circle at 72% 48%, rgba(217,107,59,.16) 0%, rgba(16,12,11,.78) 46%, rgba(8,6,6,.94) 100%),
+    linear-gradient(125deg, rgba(12,9,8,.92) 0%, rgba(18,12,10,.62) 55%, rgba(12,9,8,.88) 100%) !important;
+  backdrop-filter: blur(5px) !important;
+  -webkit-backdrop-filter: blur(5px) !important;
+  padding: 40px clamp(24px, 7vw, 96px) !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  overflow-y: auto !important;
+}
+#loading:before{
+  content:"";position:fixed;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(243,233,216,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(243,233,216,.025) 1px,transparent 1px);
+  background-size:48px 48px;
+}
+#loading .loadbox{
+  position:relative;z-index:2;
+  width:min(620px, 100%) !important;
+  padding: 0;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--amber);
+  background:rgba(242,166,90,.1);
+  border:1px solid rgba(242,166,90,.35);
+  border-radius:999px;
+  padding:6px 14px;
+  margin-bottom:20px;
+}
+.hero-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 10px var(--green);
+  animation:heroPulse 1.8s ease-in-out infinite;
+}
+@keyframes heroPulse{0%,100%{opacity:.5;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
+#loading h1{
+  font-family:"Arial Narrow","Aptos Display",sans-serif !important;
+  font-size:clamp(62px, 11vw, 112px) !important;
+  line-height:.88 !important;
+  letter-spacing:.1em !important;
+  font-weight:700 !important;
+  color:#fff !important;
+  text-shadow:0 8px 40px rgba(217,107,59,.32);
+  margin:0 !important;
+}
+.hero-rule{
+  width:78px;height:3px;border-radius:2px;
+  background:linear-gradient(90deg, var(--amber), var(--orange), transparent);
+  margin:18px 0 14px;
+}
+#loading .loadsub{
+  font-size:11px !important;
+  letter-spacing:.26em !important;
+  color:var(--amber) !important;
+  margin:0 0 14px !important;
+  font-weight:700;
+}
+.hero-desc{
+  font-family:"Aptos","Segoe UI",Arial,sans-serif;
+  font-size:clamp(14px, 1.5vw, 16px);
+  line-height:1.65;
+  color:rgba(243,233,216,.8);
+  max-width:520px;
+  margin:0 0 22px;
+}
+.hero-stats{
+  display:flex;flex-wrap:wrap;gap:8px;
+  margin-bottom:26px;
+}
+.hero-pill{
+  font-size:9px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--ink);
+  background:rgba(255,255,255,.045);
+  border:1px solid rgba(243,233,216,.14);
+  border-radius:4px;
+  padding:6px 10px;
+}
+.hero-pill b{color:var(--amber);font-weight:700}
+.hero-actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-bottom:26px;
+  max-width:520px;
+}
+.hero-cta{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  gap:4px;
+  padding:15px 18px !important;
+  border-radius:6px !important;
+  text-align:left !important;
+  cursor:pointer;
+  transition:transform .16s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease !important;
+  min-height:68px;
+}
+.hero-cta strong{font-size:12px;letter-spacing:.14em;font-weight:700}
+.hero-cta small{font-size:9px;letter-spacing:.08em;opacity:.78;text-transform:none}
+.hero-cta.primary-cta{
+  background:linear-gradient(135deg, #f2a65a, #d96b3b) !important;
+  border:1px solid #ffd09b !important;
+  color:#1a120e !important;
+  box-shadow:0 10px 30px rgba(217,107,59,.35);
+}
+.hero-cta.primary-cta:hover:not(:disabled){
+  transform:translateY(-2px);
+  box-shadow:0 14px 36px rgba(242,166,90,.48);
+}
+.hero-cta.secondary-cta{
+  background:rgba(24,20,19,.8) !important;
+  border:1px solid rgba(242,166,90,.48) !important;
+  color:var(--amber) !important;
+}
+.hero-cta.secondary-cta:hover:not(:disabled){
+  background:rgba(242,166,90,.16) !important;
+  border-color:var(--amber) !important;
+  transform:translateY(-2px);
+}
+.hero-cta:disabled{opacity:.42;cursor:wait;transform:none !important}
+#loading .loadline{height:3px;border-radius:2px;background:rgba(255,255,255,.1);margin-bottom:8px;max-width:520px;overflow:hidden}
+#loading .loadline i{background:linear-gradient(90deg, var(--orange), var(--amber), var(--green));border-radius:2px}
+#loadStatus{font-size:10px !important;color:var(--muted) !important;letter-spacing:.14em !important;margin-bottom:0 !important}
+#loading .loadmeta{max-width:520px;margin-top:20px !important;padding-top:14px;border-top:1px solid rgba(243,233,216,.1);font-size:9px !important;letter-spacing:.14em !important}
+
+/* 2. Left Dock Rail — Eliminates ALL Overlapping Panels */
+#leftDock{
+  position:fixed;
+  left:16px;
+  top:102px;
+  z-index:25;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  width:60px;
+  padding:6px;
+  border-radius:8px;
+}
+.dock-btn{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  width:48px;height:48px;
+  padding:4px 2px;
+  border-radius:6px;
+  border:1px solid var(--thin);
+  background:rgba(255,255,255,.025);
+  color:var(--muted);
+  cursor:pointer;
+  transition:all .15s ease;
+  font-size:8px;letter-spacing:.08em;font-weight:700;
+}
+.dock-btn .di{font-size:15px;line-height:1}
+.dock-btn:hover{background:rgba(242,166,90,.12);color:var(--ink);border-color:rgba(242,166,90,.4)}
+.dock-btn.on{background:rgba(242,166,90,.2);color:var(--amber);border-color:var(--amber);box-shadow:0 0 12px rgba(242,166,90,.2)}
+
+/* 3. Single Mutually-Exclusive Left Drawer Slot */
+#minimapCard,#colonistPanel,#objectivesPanel,#techPanel{
+  position:fixed !important;
+  left:86px !important;
+  top:102px !important;
+  right:auto !important;
+  bottom:auto !important;
+  width:258px !important;
+  max-height:calc(100vh - 260px) !important;
+  overflow-y:auto !important;
+  z-index:24 !important;
+  border-radius:8px !important;
+  padding:12px 13px !important;
+  background:rgba(20,16,15,.92) !important;
+  border:1px solid rgba(243,233,216,.16) !important;
+  box-shadow:0 16px 40px rgba(0,0,0,.45) !important;
+  display:none !important;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(242,166,90,.4) transparent;
+}
+#minimapCard.drawer-open,#colonistPanel.drawer-open,#objectivesPanel.drawer-open,#techPanel.drawer-open{
+  display:flex !important;
+  flex-direction:column !important;
+  gap:8px !important;
+  animation:drawerIn .16s ease-out;
+}
+@keyframes drawerIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.drawer-close{
+  background:none;border:0;color:var(--muted);
+  font-size:17px;line-height:1;cursor:pointer;
+  padding:0 4px;margin-left:auto;
+}
+.drawer-close:hover{color:var(--amber)}
+
+/* 4. Cleaner Spacing Inside Crew, Objectives & Tech Drawers */
+.colonist-card{
+  padding:10px 11px !important;
+  border-radius:6px !important;
+  background:rgba(255,255,255,.035) !important;
+  border:1px solid rgba(255,255,255,.08) !important;
+}
+.colonist-info{flex-direction:column !important;gap:2px !important;margin-bottom:5px !important}
+.colonist-name{font-size:11px !important}
+.colonist-role{font-size:9px !important;color:var(--muted) !important}
+.colonist-status{font-size:9px !important;margin-bottom:6px !important}
+.obj-item{padding:10px 11px !important;gap:5px !important;border-radius:6px !important}
+.obj-title-row{font-size:10.5px !important;gap:6px}
+.obj-desc{font-size:9.5px !important;line-height:1.4}
+.tech-row{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding:7px 8px;border-radius:5px;
+  background:rgba(255,255,255,.025);
+  border:1px solid rgba(255,255,255,.06);
+}
+.tech-row.done{border-color:rgba(142,214,173,.35);background:rgba(142,214,173,.06)}
+.tech-info{min-width:0}
+.tech-info b{display:block;font-size:10px;color:var(--ink)}
+.tech-info small{display:block;font-size:8.5px;color:var(--muted);line-height:1.3;margin-top:1px}
+
+/* 5. Compact Right Controls & Clean Module Info */
+#tools{top:102px !important;right:16px !important;width:206px !important;padding:8px !important;border-radius:8px !important;gap:4px !important}
+#tools .tool{min-height:30px !important;font-size:8.5px !important;border-radius:4px !important}
+#info{top:auto !important;bottom:148px !important;right:16px !important;width:236px !important;max-height:calc(100vh - 460px);overflow-y:auto;border-radius:8px !important;padding:13px 14px !important}
+#events{left:16px !important;bottom:148px !important;width:230px !important}
+#guidanceBtn{right:16px !important;bottom:14px !important;height:38px !important;padding:0 13px !important;font-size:9.5px !important}
+
+/* 6. Refined Bottom Build Tray */
+#buildArea{width:min(980px, calc(100vw - 260px)) !important;bottom:12px !important}
+#buildHint{border-radius:6px !important;padding:6px 12px !important;font-size:9.5px !important;gap:10px !important}
+#buildMenu{border-radius:8px !important;padding:6px !important;gap:5px !important}
+.buildCard{border-radius:5px !important;min-height:66px !important;padding:7px 7px 6px !important}
+.resources{border-radius:8px !important}
+.brand,.mission-btn-wrap{border-radius:8px !important}
+
+@media(max-width:1050px){
+  #leftDock{top:96px;left:10px;width:50px;padding:4px}
+  .dock-btn{width:42px;height:42px;font-size:7px}
+  #minimapCard,#colonistPanel,#objectivesPanel,#techPanel{left:68px !important;top:96px !important;width:236px !important}
+  #buildArea{width:calc(100vw - 24px) !important}
+  #events{display:none !important}
+}
+@media(max-width:700px){
+  #loading{justify-content:center !important;padding:28px 20px !important}
+  .hero-actions{grid-template-columns:1fr}
+  #leftDock{flex-direction:row;width:auto;top:auto;bottom:118px;left:8px;right:8px;justify-content:space-around}
+  .dock-btn{flex:1;height:40px}
+  #minimapCard,#colonistPanel,#objectivesPanel,#techPanel{left:8px !important;right:8px !important;width:auto !important;top:auto !important;bottom:172px !important;max-height:46vh !important}
+  #guidanceBtn{display:none !important}
+}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
 </head>
@@ -859,14 +1106,23 @@
   <button class="tool danger" id="clearBaseBtn" title="Remove non-core buildings and start from scratch">CLEAR BASE</button>
   <button class="tool" id="restoreMasterPlanBtn" title="Restore pre-built base layout" style="display:none;background:rgba(106,224,204,0.18);border-color:var(--green);color:var(--green);">RESTORE MASTER PLAN</button>
 </nav>
+<!-- LEFT DOCK RAIL (Single non-overlapping drawer controller) -->
+<nav id="leftDock" class="ui glass" aria-label="Command drawers">
+  <button class="dock-btn on" data-drawer="radar" title="Satellite Radar (M)"><span class="di">◎</span><span>RADAR</span></button>
+  <button class="dock-btn" data-drawer="crew" title="Crew Manifest (C)"><span class="di">♙</span><span>CREW</span></button>
+  <button class="dock-btn" data-drawer="goals" title="Mission Directives (G)"><span class="di">⚑</span><span>GOALS</span></button>
+  <button class="dock-btn" data-drawer="tech" title="Research Tech Tree (T)"><span class="di">⬡</span><span>TECH</span></button>
+  <button class="dock-btn" id="dockStatsBtn" title="Colony Dashboard (Tab)"><span class="di">▤</span><span>STATS</span></button>
+</nav>
+
 <!-- TECH TREE PANEL -->
 <aside id="techPanel" class="ui glass" aria-label="Research Tech Tree">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-    <div style="font-size:9px;letter-spacing:.12em;color:var(--amber);font-weight:700;">RESEARCH TREE</div>
-    <button id="techCloseBtn" aria-label="Close tech panel" style="background:none;border:0;color:var(--muted);font-size:16px;cursor:pointer;padding:0 4px;">×</button>
+  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:6px;">
+    <div style="font-size:10px;letter-spacing:.12em;color:var(--amber);font-weight:700;">RESEARCH TREE</div>
+    <button id="techCloseBtn" class="drawer-close" aria-label="Close tech panel">×</button>
   </div>
-  <div style="font-size:10px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;"><span>AVAILABLE RP</span><strong id="rpVal" style="color:var(--amber);">0</strong></div>
-  <div id="techList" style="display:flex;flex-direction:column;gap:4px;max-height:300px;overflow-y:auto;"></div>
+  <div style="font-size:10px;color:var(--muted);display:flex;justify-content:space-between;padding:2px 0;"><span>AVAILABLE RP</span><strong id="rpVal" style="color:var(--amber);">0</strong></div>
+  <div id="techList" style="display:flex;flex-direction:column;gap:6px;"></div>
 </aside>
 <aside id="objective" class="ui glass" style="display:none"><span class="eyebrow">Current directive</span><h2 id="directiveTitle">Establish a foothold</h2><p id="directiveText">Keep life support positive. Expand with connected habitats to grow the crew.</p><div class="netstatus"><span class="dot" id="netDot"></span><span id="networkLabel">2 / 2 HABITATS PRESSURIZED</span></div></aside>
 <aside id="info" class="ui glass" aria-live="polite"><button id="infoClose" aria-label="Close information">×</button><span class="eyebrow">Module telemetry</span><h2 id="infoName">Habitat</h2><div id="infoType">HAB-01 · ONLINE</div><div id="infoStatus"></div><div class="health"><i id="healthFill"></i></div><div id="infoActions"></div></aside>
@@ -907,10 +1163,11 @@
 <div id="unitHoverBadge" class="unit-hover-badge" style="display:none"></div>
 
 <!-- SATELLITE RADAR MINIMAP & SECTOR HUD -->
-<aside id="minimapCard" class="ui glass" aria-label="Satellite Radar Minimap">
+<aside id="minimapCard" class="ui glass drawer-open" aria-label="Satellite Radar Minimap">
   <div class="minimap-header">
     <span>SATELLITE RADAR</span>
-    <span id="stormDirIndicator" style="font-size:8px;color:var(--amber);">STORM: W→E</span>
+    <span id="stormDirIndicator" style="font-size:8px;color:var(--amber);margin-left:auto;margin-right:6px;">STORM: W→E</span>
+    <button class="drawer-close" data-close-drawer aria-label="Close radar">×</button>
   </div>
   <canvas id="minimapCanvas" width="210" height="175"></canvas>
   <div class="minimap-legend">
@@ -939,18 +1196,20 @@
 <aside id="colonistPanel" class="ui glass" aria-label="Colonist Status">
   <div class="colonist-header">
     <span>CREW MANIFEST</span>
-    <span id="crewHealthSummary">4 ACTIVE</span>
+    <span id="crewHealthSummary" style="font-size:9px;color:var(--green);margin-left:auto;margin-right:6px;">4 ACTIVE</span>
+    <button class="drawer-close" data-close-drawer aria-label="Close crew manifest">×</button>
   </div>
-  <div id="colonistsList"></div>
+  <div id="colonistsList" style="display:flex;flex-direction:column;gap:6px;"></div>
 </aside>
 
 <!-- STEP-BY-STEP MISSION OBJECTIVES PANEL -->
 <aside id="objectivesPanel" class="ui glass" aria-label="Mission Directives">
   <div class="obj-header">
     <span>MISSION DIRECTIVES</span>
-    <span id="objProgressLabel">0 / 10 COMPLETE</span>
+    <span id="objProgressLabel" style="font-size:9px;color:var(--muted);margin-left:auto;margin-right:6px;">0 / 10</span>
+    <button class="drawer-close" data-close-drawer aria-label="Close mission directives">×</button>
   </div>
-  <div id="objectivesList"></div>
+  <div id="objectivesList" style="display:flex;flex-direction:column;gap:6px;"></div>
 </aside>
 
 <div id="events" class="ui" aria-live="polite"></div><div id="toast" class="ui" role="status"></div>
@@ -1189,10 +1448,34 @@
     </div>
   </div>
 </div>
-<div id="loading" class="overlay show"><div class="loadbox"><h1>ARES-1</h1><div class="loadsub">MARS BASE BUILDER · TABLETOP DIORAMA</div><div class="loadline"><i id="loadFill"></i></div><div id="loadStatus">INITIALIZING ORBITAL LINK</div><div style="display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap;">
-  <button class="primary" id="beginBtn" disabled style="min-width:170px;">PRE-BUILT BASE</button>
-  <button class="tool" id="beginScratchBtn" disabled style="min-width:170px;padding:11px 20px;border:1px solid var(--amber);background:rgba(242,166,90,0.14);color:var(--amber);font-weight:700;letter-spacing:0.12em;cursor:pointer;border-radius:3px;">BUILD FROM SCRATCH</button>
-</div><div class="loadmeta"><span>THREE.JS · PROCEDURAL WORLD</span><span>BUILD · BALANCE · SURVIVE</span></div></div></div>
+<div id="loading" class="overlay show">
+  <div class="loadbox">
+    <div class="hero-eyebrow"><span class="hero-dot"></span><span>ORBITAL UPLINK LIVE · UTOPIA PLANITIA · MARS</span></div>
+    <h1>ARES-1</h1>
+    <div class="hero-rule"></div>
+    <div class="loadsub">3D MARS COLONY BUILDER &amp; SURVIVAL SIM</div>
+    <p class="hero-desc">Architect a circular Martian metropolis, balance pressurized habitats and fusion power, defend against meteors, and terraform the red frontier.</p>
+    <div class="hero-stats">
+      <div class="hero-pill"><b>360×300m</b> WORLD</div>
+      <div class="hero-pill"><b>36</b> SECTORS</div>
+      <div class="hero-pill"><b>40</b> MODULES</div>
+      <div class="hero-pill"><b>13</b> TECHS</div>
+    </div>
+    <div class="hero-actions">
+      <button class="hero-cta primary-cta" id="beginBtn" disabled>
+        <strong>PRE-BUILT CITY</strong>
+        <small>32 crew · instant metropolis</small>
+      </button>
+      <button class="hero-cta secondary-cta" id="beginScratchBtn" disabled>
+        <strong>BUILD FROM SCRATCH</strong>
+        <small>6 pioneers · core outpost</small>
+      </button>
+    </div>
+    <div class="loadline"><i id="loadFill"></i></div>
+    <div id="loadStatus">INITIALIZING ORBITAL LINK</div>
+    <div class="loadmeta"><span>THREE.JS r164 · PROCEDURAL TERRAIN</span><span>WEB AUDIO · ZERO INSTALL</span></div>
+  </div>
+</div>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -2393,7 +2676,7 @@ function updateHUD(){
  if($('rpHud'))$('rpHud').textContent=Math.floor(state.research);
  if($('rpVal'))$('rpVal').textContent=Math.floor(state.research);
  updateObjectivesUI();
- const tp=$('techPanel');if(tp&&tp.style.display==='block')updateTechPanel();
+ const tp=$('techPanel');if(tp&&tp.classList.contains('drawer-open'))updateTechPanel();
  updateBuildCards();if(state.selected)updateInfo();checkAchievements();
 }
 function updateBuildCards(){document.querySelectorAll('.buildCard').forEach(el=>{el.disabled=!state.sandbox&&state.res.materials<TYPES[el.dataset.type].cost})}
@@ -2547,9 +2830,9 @@ function updateTechPanel(){
  list.innerHTML=TECH_TREE.map(t=>{
   const done=state.techUnlocked[t.id];
   const canAfford=state.research>=t.cost||state.sandbox;
-  return `<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:9px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
-   <span title="${t.desc}" style="color:${done?'var(--green)':'var(--ink)'};">${done?'✓ ':''}${t.name}</span>
-   <button onclick="unlockTech('${t.id}')" ${done?'disabled':''} style="font-size:8px;padding:2px 5px;background:${canAfford&&!done?'rgba(242,166,90,0.2)':'rgba(60,50,40,0.5)'};border:1px solid ${canAfford&&!done?'var(--amber)':'#444'};color:${canAfford&&!done?'var(--amber)':'#666'};cursor:${done||!canAfford?'default':'pointer'};border-radius:2px;">${done?'DONE':t.cost+' RP'}</button>
+  return `<div class="tech-row ${done?'done':''}">
+   <div class="tech-info"><b>${done?'✓ ':''}${t.name}</b><small>${t.desc}</small></div>
+   <button onclick="unlockTech('${t.id}')" ${done?'disabled':''} style="flex:none;font-size:8px;padding:4px 7px;background:${canAfford&&!done?'rgba(242,166,90,0.22)':'rgba(60,50,40,0.4)'};border:1px solid ${canAfford&&!done?'var(--amber)':'#444'};color:${done?'var(--green)':canAfford?'var(--amber)':'#666'};cursor:${done||!canAfford?'default':'pointer'};border-radius:3px;font-weight:700;letter-spacing:.04em;">${done?'DONE':t.cost+' RP'}</button>
   </div>`;
  }).join('');
 }
@@ -4219,7 +4502,7 @@ canvas.addEventListener('pointercancel',()=>{walkDragging=false});canvas.addEven
 function togglePause(){if(state.mode!=='play'&&state.mode!=='paused')return;state.paused=!state.paused;state.mode=state.paused?'paused':'play';$('pauseBtn').textContent=state.paused?'RESUME':'PAUSE';$('pauseBtn').classList.toggle('on',state.paused);toast(state.paused?'Simulation paused':'Simulation resumed')}
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=true;if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();e.shiftKey?redo():undo();return}if((e.ctrlKey||e.metaKey)&&e.code==='KeyY'){e.preventDefault();redo();return}if(e.code==='Space'){e.preventDefault();togglePause()}else if(e.code==='KeyR'&&state.buildType){state.buildRotation=(state.buildRotation+90)%360;if(ghost)ghost.rotation.y=THREE.MathUtils.degToRad(state.buildRotation);toast('Rotation '+state.buildRotation+'°')}else if(e.code==='KeyX'){if(state.selected)moduleAction('delete')}else if(e.code==='KeyF'){walkMode?exitWalk():enterWalk()}else if(e.key==='?'||e.code==='KeyF1')toggleHelp();
   else if(e.code==='KeyM'){$('mapBtn').click();}
-  else if(e.code==='KeyH'){$('heatmapBtn').click();}else if(e.code==='KeyP'){togglePhotoMode();}else if(e.code==='KeyT'){$('techBtn').click();}else if(e.code==='Tab'){e.preventDefault();toggleStatsModal();}else if(PRESETS[e.key])PRESETS[e.key]();else if(e.code==='Escape'){if($('statsModal')?.classList.contains('show'))toggleStatsModal(false);else if($('expeditionModal')?.classList.contains('show'))$('expeditionModal').classList.remove('show');else if($('help').classList.contains('show'))toggleHelp(false);else if(state.buildType)selectBuild(state.buildType);else selectBuilding(null)}});
+  else if(e.code==='KeyH'){$('heatmapBtn').click();}else if(e.code==='KeyP'){togglePhotoMode();}else if(e.code==='KeyT'){setLeftDrawer('tech',true);}else if(e.code==='KeyC'){setLeftDrawer('crew',true);}else if(e.code==='KeyG'){setLeftDrawer('goals',true);}else if(e.code==='Tab'){e.preventDefault();toggleStatsModal();}else if(PRESETS[e.key])PRESETS[e.key]();else if(e.code==='Escape'){if($('statsModal')?.classList.contains('show'))toggleStatsModal(false);else if($('expeditionModal')?.classList.contains('show'))$('expeditionModal').classList.remove('show');else if($('help').classList.contains('show'))toggleHelp(false);else if(state.buildType)selectBuild(state.buildType);else selectBuilding(null)}});
 addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{for(const k of Object.keys(keys))keys[k]=false;if(state.mode==='play')togglePause()});
 for(const b of document.querySelectorAll('[data-move]')){const code={forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD'}[b.dataset.move];b.addEventListener('pointerdown',e=>{e.preventDefault();keys[code]=true;b.setPointerCapture(e.pointerId)});for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys[code]=false)}
 
@@ -4229,8 +4512,33 @@ $('pauseBtn').onclick=togglePause;$('speedBtn').onclick=()=>{const speeds=[1,2,4
 $('cycleBtn').onclick=()=>{state.autoCycle=!state.autoCycle;$('cycleBtn').classList.toggle('on',state.autoCycle)};$('timeSlider').oninput=e=>{state.phase=+e.target.value/1000;updateSun()};
 $('walkBtn').onclick=()=>walkMode?exitWalk():enterWalk();$('stormBtn').onclick=triggerStorm;$('meteorBtn').onclick=triggerMeteor;
 $('lightsBtn').onclick=()=>{state.lights=!state.lights;$('lightsBtn').classList.toggle('on',state.lights);applyLights()};$('labelsBtn').onclick=()=>{state.labels=!state.labels;$('labelsBtn').classList.toggle('on',state.labels);if(districtLabelsGroup)districtLabelsGroup.visible=state.labels;updateLabels()};
-$('techBtn').onclick=()=>{const p=$('techPanel');const show=p.style.display==='none'||!p.style.display;p.style.display=show?'block':'none';if(show)updateTechPanel();};
-if($('techCloseBtn'))$('techCloseBtn').onclick=()=>{$('techPanel').style.display='none';};
+const DRAWER_IDS={radar:'minimapCard',crew:'colonistPanel',goals:'objectivesPanel',tech:'techPanel'};
+let activeDrawer='radar';
+function setLeftDrawer(name,toggle=false){
+ const next=(toggle&&activeDrawer===name)?null:name;
+ activeDrawer=next;
+ for(const [key,elId] of Object.entries(DRAWER_IDS)){
+  const el=$(elId);
+  if(el)el.classList.toggle('drawer-open',key===next);
+ }
+ document.querySelectorAll('#leftDock .dock-btn[data-drawer]').forEach(btn=>btn.classList.toggle('on',btn.dataset.drawer===next));
+ state.showMinimap=(next==='radar');
+ $('mapBtn')?.classList.toggle('on',next==='radar');
+ $('techBtn')?.classList.toggle('on',next==='tech');
+ if(next==='radar')updateMinimap();
+ if(next==='crew')renderColonistsUI();
+ if(next==='goals')updateObjectivesUI();
+ if(next==='tech')updateTechPanel();
+}
+document.querySelectorAll('#leftDock .dock-btn[data-drawer]').forEach(btn=>{
+ btn.onclick=()=>{setLeftDrawer(btn.dataset.drawer,true);audio.play('select');};
+});
+document.querySelectorAll('[data-close-drawer]').forEach(btn=>{
+ btn.onclick=()=>{setLeftDrawer(null);audio.play('select');};
+});
+if($('dockStatsBtn'))$('dockStatsBtn').onclick=()=>toggleStatsModal();
+$('techBtn').onclick=()=>setLeftDrawer('tech',true);
+if($('techCloseBtn'))$('techCloseBtn').onclick=()=>setLeftDrawer(null);
 if($('statsBtn'))$('statsBtn').onclick=()=>toggleStatsModal();
 if($('statsClose'))$('statsClose').onclick=()=>toggleStatsModal(false);
 if($('statsModal'))$('statsModal').addEventListener('click',e=>{if(e.target===$('statsModal'))toggleStatsModal(false)});
@@ -4257,9 +4565,7 @@ window.switchGuideTab=function(tab){
 };
 
  $('mapBtn').onclick=()=>{
-  state.showMinimap=!state.showMinimap;
-  $('mapBtn').classList.toggle('on',state.showMinimap);
-  $('minimapCard').classList.toggle('hidden',!state.showMinimap);
+  setLeftDrawer('radar',true);
   toast(state.showMinimap?'Radar minimap enabled':'Radar minimap hidden');
  };
  $('heatmapBtn').onclick=()=>{
