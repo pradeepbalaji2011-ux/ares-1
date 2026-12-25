@@ -1804,7 +1804,7 @@ const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.15,2400);
 camera.position.set(82,68,94);
 const controls=new OrbitControls(camera,canvas);controls.target.set(0,3,0);controls.enableDamping=true;controls.dampingFactor=.075;
 controls.minDistance=12;controls.maxDistance=560;
-controls.addEventListener('start', () => { trackingMode = null; });controls.maxPolarAngle=Math.PI*.485;controls.minPolarAngle=.12;controls.panSpeed=.65;controls.rotateSpeed=.55;
+controls.addEventListener('start', () => { trackingMode = null; _lastFollowPos = null; updateTrackingButtons(); });controls.maxPolarAngle=Math.PI*.485;controls.minPolarAngle=.12;controls.panSpeed=.65;controls.rotateSpeed=.55;
 const pmrem=new THREE.PMREMGenerator(renderer);const roomEnv=new RoomEnvironment();scene.environment=pmrem.fromScene(roomEnv,.04).texture;scene.environmentIntensity=.62;roomEnv.dispose();pmrem.dispose();
 const hemi=new THREE.HemisphereLight(0xffdfcb,0x68382c,1.55);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff3e2,3.5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-115;sun.shadow.camera.right=115;sun.shadow.camera.top=105;sun.shadow.camera.bottom=-105;sun.shadow.camera.near=1;sun.shadow.camera.far=360;sun.shadow.bias=-.00025;sun.shadow.normalBias=.055;scene.add(sun,sun.target);
@@ -4139,6 +4139,7 @@ let camTransition = null;
 let savedCameraView = null;
 let savedLaunchView = null;
 let camShake = 0;
+let _lastFollowPos = null;
 
 function smoothCameraTo(targetPos, camPos, duration = 0.8, onComplete = null){
   camTransition = {
@@ -4152,10 +4153,75 @@ function smoothCameraTo(targetPos, camPos, duration = 0.8, onComplete = null){
   };
 }
 
+function getUnitCameraPose(unit, mode){
+  const p = unit.mesh.position;
+  if(unit.type === 'colonist'){
+    const yaw = unit.mesh.rotation.y || 0;
+    if(mode === 'closeup'){
+      const target = V3(p.x, p.y + 1.45, p.z);
+      const offset = V3(Math.sin(yaw + 0.35) * 3.6, 0.45, Math.cos(yaw + 0.35) * 3.6);
+      return { target, pos: target.clone().add(offset) };
+    }
+    const target = V3(p.x, p.y + 1.2, p.z);
+    const offset = V3(Math.sin(yaw + Math.PI) * 7.5 + 3.0, 4.8, Math.cos(yaw + Math.PI) * 7.5 + 3.0);
+    return { target, pos: target.clone().add(offset) };
+  }
+  if(unit.type === 'rover'){
+    const target = V3(p.x, p.y + 1.1, p.z);
+    const dist = mode === 'closeup' ? 7.2 : 15.0;
+    const h = mode === 'closeup' ? 3.2 : 7.8;
+    const yaw = unit.mesh.rotation.y || 0;
+    const offset = V3(Math.sin(yaw + 0.85) * dist, h, Math.cos(yaw + 0.85) * dist);
+    return { target, pos: target.clone().add(offset) };
+  }
+  // drone
+  const target = V3(p.x, p.y, p.z);
+  const dist = mode === 'closeup' ? 6.5 : 14.5;
+  const h = mode === 'closeup' ? 2.4 : 6.2;
+  const yaw = unit.mesh.rotation.y || 0;
+  const offset = V3(Math.sin(yaw + 0.9) * dist, h, Math.cos(yaw + 0.9) * dist);
+  return { target, pos: target.clone().add(offset) };
+}
+
+function updateTrackingButtons(){
+  const fb = $('unitFollowBtn'), cb = $('unitCloseupBtn');
+  if(fb) fb.style.borderColor = trackingMode === 'follow' ? 'var(--amber)' : '';
+  if(fb) fb.style.background = trackingMode === 'follow' ? 'rgba(242,166,90,0.28)' : '';
+  if(cb) cb.style.borderColor = trackingMode === 'closeup' ? 'var(--amber)' : '';
+  if(cb) cb.style.background = trackingMode === 'closeup' ? 'rgba(242,166,90,0.28)' : '';
+}
+
+function moveToUnitView(unit, mode){
+  if(!unit || !unit.mesh) return;
+  if(walkMode) exitWalk();
+  if(!savedCameraView){
+    savedCameraView = { pos: camera.position.clone(), target: controls.target.clone() };
+  }
+  if(unit.type === 'colonist' && unit.agent){
+    if(mode === 'closeup'){
+      unit.agent.pausedWalking = true;
+      unit.agent.waving = 3.5;
+      const dx = camera.position.x - unit.mesh.position.x;
+      const dz = camera.position.z - unit.mesh.position.z;
+      unit.mesh.rotation.y = Math.atan2(dx, dz);
+    } else {
+      unit.agent.pausedWalking = false;
+    }
+  }
+  trackingMode = mode;
+  controls.minDistance = mode === 'closeup' ? 2.6 : 5.0;
+  _lastFollowPos = unit.mesh.position.clone();
+  const pose = getUnitCameraPose(unit, mode);
+  smoothCameraTo(pose.target, pose.pos, 0.72);
+  updateTrackingButtons();
+}
+
 function exitUnitInspection(){
   if(selectedUnit && selectedUnit.agent){
     selectedUnit.agent.pausedWalking = false;
   }
+  controls.minDistance = 12;
+  _lastFollowPos = null;
   inspectUnit(null);
   if(savedCameraView){
     smoothCameraTo(savedCameraView.target, savedCameraView.pos, 0.75, () => {
@@ -4165,6 +4231,10 @@ function exitUnitInspection(){
 }
 
 function inspectUnit(unit){
+  // Release previous colonist so switching units never leaves someone frozen
+  if(selectedUnit && selectedUnit !== unit && selectedUnit.agent){
+    selectedUnit.agent.pausedWalking = false;
+  }
   selectedUnit = unit;
   const panel = $('unitInspector');
   if(!panel) return;
@@ -4174,6 +4244,9 @@ function inspectUnit(unit){
     selectionRing.material.opacity = 0;
     $('unitSpeechBubble').style.display = 'none';
     trackingMode = null;
+    _lastFollowPos = null;
+    controls.minDistance = 12;
+    updateTrackingButtons();
     return;
   }
 
@@ -4191,29 +4264,7 @@ function inspectUnit(unit){
 
   if(unit.type === 'colonist'){
     const c = unit.data;
-    if(!savedCameraView){
-      savedCameraView = { pos: camera.position.clone(), target: controls.target.clone() };
-    }
-
-    if(unit.agent){
-      unit.agent.pausedWalking = true;
-      unit.agent.waving = 3.5;
-    }
-
-    // Turn colonist smoothly toward camera
-    if(unit.mesh){
-      const dx = camera.position.x - unit.mesh.position.x;
-      const dz = camera.position.z - unit.mesh.position.z;
-      unit.mesh.rotation.y = Math.atan2(dx, dz);
-    }
-
-    // Smooth camera ease to close-up orbit around colonist's head (~3.2 units away, low angle)
-    trackingMode = 'closeup';
-    const headPos = unit.mesh.position.clone().add(V3(0, 1.45, 0));
-    const yaw = unit.mesh.rotation.y;
-    const camOffset = V3(Math.sin(yaw + 0.35) * 3.2, 0.35, Math.cos(yaw + 0.35) * 3.2);
-    const camPos = headPos.clone().add(camOffset);
-    smoothCameraTo(headPos, camPos, 0.8);
+    moveToUnitView(unit, 'closeup');
 
     avatar.textContent = '👤';
     avatar.style.background = c.suitColor === 'orange' ? 'rgba(220,88,38,0.25)' : c.suitColor === 'cyan' ? 'rgba(106,224,204,0.25)' : 'rgba(242,166,90,0.2)';
@@ -4307,16 +4358,17 @@ function inspectUnit(unit){
   }
 
   $('unitFollowBtn').onclick = () => {
-    trackingMode = 'follow';
-    toast('Camera following ' + unit.data.name);
+    moveToUnitView(unit, 'follow');
+    toast('Following ' + unit.data.name);
   };
   $('unitCloseupBtn').onclick = () => {
-    trackingMode = 'closeup';
-    toast('Inspecting ' + unit.data.name + ' up close');
+    moveToUnitView(unit, 'closeup');
+    toast('Close-up: ' + unit.data.name);
     if(unit.type === 'colonist') triggerColonistSpeech(unit.data, unit.mesh.position);
   };
   $('unitExitBtn').onclick = exitUnitInspection;
   $('unitInspectorClose').onclick = exitUnitInspection;
+  updateTrackingButtons();
 }
 
 function triggerColonistSpeech(colonist, pos){
@@ -4453,10 +4505,10 @@ const PRESETS={
  '6':()=>setView(V3(82,0,0),V3(106,36,38)),           // Spaceport & Mass Driver terminal
  '7':()=>setView(V3(0,2,0),V3(0,220,255))             // Outer Frontier Panorama
 };
-function setView(target,pos){if(walkMode)exitWalk();controls.target.copy(target);camera.position.copy(pos);controls.update()}
+function setView(target,pos){if(walkMode){walkMode=false;controls.enabled=true;document.body.classList.remove('walking');$('walkBtn').classList.remove('on');}camTransition=null;trackingMode=null;_lastFollowPos=null;controls.minDistance=12;updateTrackingButtons();controls.target.copy(target);camera.position.copy(pos);controls.update()}
 function resetView(){PRESETS['1']();toast('Overview camera')}
 let walkMode=false,walkYaw=0,walkPitch=-.08,walkPos=V3(),walkDragging=false,lastWalkX=0,lastWalkY=0;
-function enterWalk(){if(state.buildType)selectBuild(state.buildType);walkMode=true;controls.enabled=false;walkPos.set(0,terrainHeight(0,18)+1.72,18);walkYaw=0;walkPitch=-.06;document.body.classList.add('walking');$('walkBtn').classList.add('on');toast('Surface walk · WASD to move, F to exit')}
+function enterWalk(){if(state.buildType)selectBuild(state.buildType);camTransition=null;trackingMode=null;_lastFollowPos=null;updateTrackingButtons();walkMode=true;controls.enabled=false;walkPos.set(0,terrainHeight(0,18)+1.72,18);walkYaw=0;walkPitch=-.06;document.body.classList.add('walking');$('walkBtn').classList.add('on');toast('Surface walk · WASD to move, F to exit')}
 function exitWalk(){walkMode=false;controls.enabled=true;document.body.classList.remove('walking');$('walkBtn').classList.remove('on');resetView()}
 function updateWalk(dt){let forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),len=Math.hypot(forward,side);if(len>0){forward/=len;side/=len;const speed=(keys.ShiftLeft||keys.ShiftRight?8:4.2)*dt,sin=Math.sin(walkYaw),cos=Math.cos(walkYaw);walkPos.x+=(-sin*forward+cos*side)*speed;walkPos.z+=(-cos*forward-sin*side)*speed;walkPos.x=clamp(walkPos.x,WORLD.minX+1,WORLD.maxX-1);walkPos.z=clamp(walkPos.z,WORLD.minZ+1,WORLD.maxZ-1)}walkPos.y=terrainHeight(walkPos.x,walkPos.z)+1.72;camera.position.copy(walkPos);camera.rotation.order='YXZ';camera.rotation.y=walkYaw;camera.rotation.x=walkPitch;camera.rotation.z=0}
 
@@ -5386,12 +5438,18 @@ function loop(now){requestAnimationFrame(loop);let dt=Math.min(.05,Math.max(0,(n
     selectionRing.rotation.z += dt * 0.8;
     selectionRing.material.opacity = 0.65 + Math.sin(performance.now() * 0.005) * 0.25;
 
-    // Camera chase-cam and close-up views
-    if(trackingMode === 'follow'){
-      controls.target.lerp(V3(up.x, up.y + (selectedUnit.type === 'drone' ? 0.4 : 1.2), up.z), 0.08);
-    } else if(trackingMode === 'closeup'){
-      const headPos = V3(up.x, up.y + (selectedUnit.type === 'colonist' ? 1.45 : 0.8), up.z);
-      controls.target.lerp(headPos, 0.12);
+    // Camera chase-cam and close-up views (moves both target AND camera delta so orbit stays responsive)
+    if(!camTransition && (trackingMode === 'follow' || trackingMode === 'closeup')){
+      if(_lastFollowPos){
+        const moveDelta = tempV.copy(up).sub(_lastFollowPos);
+        if(moveDelta.lengthSq() > 0 && moveDelta.lengthSq() < 100){
+          camera.position.add(moveDelta);
+          controls.target.add(moveDelta);
+        }
+      }
+      _lastFollowPos = up.clone();
+      const lookY = trackingMode === 'closeup' ? (selectedUnit.type === 'colonist' ? 1.45 : 0.8) : (selectedUnit.type === 'drone' ? 0.4 : 1.2);
+      controls.target.lerp(V3(up.x, up.y + lookY, up.z), trackingMode === 'closeup' ? 0.14 : 0.1);
     }
 
     // Keep speech bubble anchored above colonist head in 3D
