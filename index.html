@@ -770,6 +770,36 @@
   }
 }
 
+#techPanel{position:fixed;right:224px;top:98px;width:248px;z-index:30;padding:12px 14px;display:none;border-radius:4px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
+.stat-card{background:rgba(255,255,255,.04);border:1px solid var(--thin);border-radius:4px;padding:10px 12px}
+.stat-card small{display:block;font-size:9px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.stat-card strong{display:block;font-family:"Arial Narrow",sans-serif;font-size:24px;color:var(--amber);margin-top:2px;font-weight:600}
+.spark-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}
+.spark-box{background:rgba(0,0,0,.28);border:1px solid var(--thin);border-radius:4px;padding:8px 10px}
+.spark-head{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}
+.spark-head b{color:var(--ink)}
+.prio-row{display:flex;gap:6px;margin:8px 0 12px}
+.prio-btn{flex:1;border:1px solid var(--thin);background:rgba(255,255,255,.03);color:var(--muted);font-size:9px;letter-spacing:.08em;padding:7px 8px;border-radius:3px;cursor:pointer;transition:all .15s}
+.prio-btn:hover{border-color:rgba(242,166,90,.5);color:var(--ink)}
+.prio-btn.on{border-color:var(--amber);background:rgba(242,166,90,.18);color:var(--amber);font-weight:700}
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;margin-top:8px}
+.ach-chip{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:3px;border:1px solid var(--thin);background:rgba(255,255,255,.02);font-size:9px;opacity:.48}
+.ach-chip.unlocked{opacity:1;border-color:rgba(142,214,173,.45);background:rgba(142,214,173,.08)}
+.ach-chip span{font-size:15px}
+.exp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.exp-card{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:4px;padding:12px;text-align:left;cursor:pointer;transition:all .15s}
+.exp-card:hover{border-color:var(--amber);background:rgba(242,166,90,.1)}
+.exp-card strong{display:block;font-size:12px;color:var(--amber);letter-spacing:.06em;margin-bottom:4px}
+.exp-card small{display:block;font-size:9px;color:var(--muted);line-height:1.45}
+.exp-risk{display:inline-block;margin-top:6px;padding:2px 6px;font-size:8px;border-radius:2px;letter-spacing:.08em}
+.exp-risk.low{background:rgba(142,214,173,.16);color:var(--green)}
+.exp-risk.med{background:rgba(242,166,90,.18);color:var(--amber)}
+.exp-risk.high{background:rgba(240,128,112,.18);color:var(--red)}
+#buildStatusBadge{font-size:9px;letter-spacing:.08em;padding:2px 7px;border-radius:2px;white-space:nowrap;display:none}
+#buildStatusBadge.ok{display:inline;background:rgba(142,214,173,.16);color:var(--green);border:1px solid rgba(142,214,173,.4)}
+#buildStatusBadge.bad{display:inline;background:rgba(240,128,112,.16);color:var(--red);border:1px solid rgba(240,128,112,.4)}
+@media(max-width:700px){#techPanel{right:8px;top:auto;bottom:130px;width:calc(100vw - 16px)}.spark-grid,.exp-grid{grid-template-columns:1fr}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
 </head>
@@ -822,7 +852,7 @@
   <button class="tool wide on" id="toolsToggle" style="display:none">CONTROLS</button>
   <button class="tool" id="pauseBtn" title="Pause / resume (Space)">PAUSE</button><button class="tool" id="speedBtn" title="Simulation speed">1×</button><button class="tool on" id="cycleBtn" title="Automatic day cycle">CYCLE</button><button class="tool" id="walkBtn" title="First-person walk (F)">WALK</button>
   <div id="timeWrap"><span>TIME</span><input id="timeSlider" aria-label="Time of day" type="range" min="0" max="1000" value="320"><span id="clock">07:40</span></div>
-  <button class="tool on" id="mapBtn" title="Toggle Radar Minimap (M)">MAP</button><button class="tool" id="heatmapBtn" title="Toggle Ore Heatmap (H)">HEATMAP</button><button class="tool" id="stormBtn">STORM</button><button class="tool" id="meteorBtn">METEOR</button><button class="tool on" id="lightsBtn">LIGHTS</button><button class="tool" id="labelsBtn">LABELS</button><button class="tool" id="techBtn" title="Research Tech Tree">TECH</button><button class="tool" id="photoBtn" title="Photo Mode (P) — hides UI">PHOTO</button>
+  <button class="tool on" id="mapBtn" title="Toggle Radar Minimap (M)">MAP</button><button class="tool" id="heatmapBtn" title="Toggle Ore Heatmap (H)">HEATMAP</button><button class="tool" id="stormBtn">STORM</button><button class="tool" id="meteorBtn">METEOR</button><button class="tool on" id="lightsBtn">LIGHTS</button><button class="tool" id="labelsBtn">LABELS</button><button class="tool" id="techBtn" title="Research Tech Tree (T)">TECH</button><button class="tool" id="statsBtn" title="Colony Telemetry & Stats Dashboard (Tab)">STATS</button><button class="tool" id="photoBtn" title="Photo Mode (P) — hides UI">PHOTO</button>
   <button class="tool on" id="shadowsBtn">SHADOW</button><button class="tool" id="bloomBtn">BLOOM</button><button class="tool on" id="soundBtn">SOUND</button><button class="tool" id="helpBtn" title="Help (?)">HELP ?</button>
   <button class="tool" id="deployRoverBtn" title="Deploy Rover from Garage">⛟ ROVER</button><button class="tool" id="launchDroneBtn" title="Launch Drone from Radar">⌖ DRONE</button><button class="tool" id="saveBtn">SAVE</button><button class="tool" id="loadBtn">LOAD</button><button class="tool" id="undoBtn" title="Undo (Ctrl+Z)">UNDO</button><button class="tool" id="redoBtn" title="Redo (Ctrl+Y)">REDO</button>
   <button class="tool" id="difficultyBtn" title="Cycle difficulty: Survival / Normal / Builder">NORMAL</button><button class="tool wide danger" id="resetBtn">RESET BASE</button><button class="tool wide" id="sandboxBtn">SANDBOX: OFF</button>
@@ -830,10 +860,13 @@
   <button class="tool" id="restoreMasterPlanBtn" title="Restore pre-built base layout" style="display:none;background:rgba(106,224,204,0.18);border-color:var(--green);color:var(--green);">RESTORE MASTER PLAN</button>
 </nav>
 <!-- TECH TREE PANEL -->
-<aside id="techPanel" class="ui glass" style="position:fixed;right:16px;bottom:220px;width:210px;z-index:30;padding:10px 12px;display:none;">
-  <div style="font-size:9px;letter-spacing:.12em;color:var(--amber);margin-bottom:6px;">RESEARCH TREE</div>
-  <div style="font-size:10px;color:var(--muted);margin-bottom:6px;">RP: <strong id="rpVal">0</strong></div>
-  <div id="techList" style="display:flex;flex-direction:column;gap:4px;max-height:220px;overflow-y:auto;"></div>
+<aside id="techPanel" class="ui glass" aria-label="Research Tech Tree">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+    <div style="font-size:9px;letter-spacing:.12em;color:var(--amber);font-weight:700;">RESEARCH TREE</div>
+    <button id="techCloseBtn" aria-label="Close tech panel" style="background:none;border:0;color:var(--muted);font-size:16px;cursor:pointer;padding:0 4px;">×</button>
+  </div>
+  <div style="font-size:10px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;"><span>AVAILABLE RP</span><strong id="rpVal" style="color:var(--amber);">0</strong></div>
+  <div id="techList" style="display:flex;flex-direction:column;gap:4px;max-height:300px;overflow-y:auto;"></div>
 </aside>
 <aside id="objective" class="ui glass" style="display:none"><span class="eyebrow">Current directive</span><h2 id="directiveTitle">Establish a foothold</h2><p id="directiveText">Keep life support positive. Expand with connected habitats to grow the crew.</p><div class="netstatus"><span class="dot" id="netDot"></span><span id="networkLabel">2 / 2 HABITATS PRESSURIZED</span></div></aside>
 <aside id="info" class="ui glass" aria-live="polite"><button id="infoClose" aria-label="Close information">×</button><span class="eyebrow">Module telemetry</span><h2 id="infoName">Habitat</h2><div id="infoType">HAB-01 · ONLINE</div><div id="infoStatus"></div><div class="health"><i id="healthFill"></i></div><div id="infoActions"></div></aside>
@@ -915,13 +948,13 @@
 <aside id="objectivesPanel" class="ui glass" aria-label="Mission Directives">
   <div class="obj-header">
     <span>MISSION DIRECTIVES</span>
-    <span id="objProgressLabel">0 / 6 COMPLETE</span>
+    <span id="objProgressLabel">0 / 10 COMPLETE</span>
   </div>
   <div id="objectivesList"></div>
 </aside>
 
 <div id="events" class="ui" aria-live="polite"></div><div id="toast" class="ui" role="status"></div>
-<section id="buildArea" class="ui"><div id="buildHint" class="glass"><span id="hintText"><b>SELECT A MODULE</b> · click the terrain to deploy</span><span class="keys">R ROTATE · X DELETE · F WALK</span><span id="roadHint" style="display:none;color:#f2a65a;font-size:10px;margin-left:8px;letter-spacing:.06em;">⬡ ROAD-ADJACENT BONUS</span><button class="miniBtn" id="cancelBuild" hidden>CANCEL</button></div><div id="buildTabs" role="tablist" aria-label="Module categories"></div><div id="buildMenu" class="glass" aria-label="Building categories"></div></section>
+<section id="buildArea" class="ui"><div id="buildHint" class="glass"><span id="hintText"><b>SELECT A MODULE</b> · click the terrain to deploy</span><span id="buildStatusBadge"></span><span id="roadHint" style="display:none;color:#f2a65a;font-size:10px;margin-left:4px;letter-spacing:.06em;">⬡ ROAD-ADJACENT</span><span class="keys">R ROTATE · X DELETE · F WALK · P PHOTO</span><button class="miniBtn" id="cancelBuild" hidden>CANCEL</button></div><div id="buildTabs" role="tablist" aria-label="Module categories"></div><div id="buildMenu" class="glass" aria-label="Building categories"></div></section>
 <div id="crosshair" class="ui"></div><div id="walkHint" class="ui">WASD MOVE · DRAG TO LOOK · SHIFT SPRINT · F EXIT</div><div id="mobileMove" class="ui"><span></span><button data-move="forward" aria-label="Walk forward">▲</button><span></span><button data-move="left" aria-label="Walk left">◀</button><button data-move="back" aria-label="Walk backward">▼</button><button data-move="right" aria-label="Walk right">▶</button></div>
 <!-- FLOATING RIGHT-BOTTOM GUIDANCE BUTTON -->
 <button id="guidanceBtn" class="ui glass guidance-btn" aria-label="Open Field Manual and Mission Directives Guide" title="Field Manual & Mission Walkthrough">
@@ -1090,6 +1123,38 @@
 </div>
 <div id="endOverlay" class="overlay" role="dialog" aria-modal="true"><div class="modal"><span class="eyebrow" id="endEyebrow">MISSION COMPLETE</span><h2 id="endTitle">A NEW WORLD, INHABITED.</h2><p id="endText"></p><button class="primary" id="continueBtn">Continue building</button><button class="secondary" id="restartBtn">New mission</button></div></div>
 
+<!-- COLONY TELEMETRY & STATS DASHBOARD MODAL -->
+<div id="statsModal" class="overlay" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+  <div class="modal" style="width:min(760px,95vw);">
+    <button class="modalClose" id="statsClose" aria-label="Close stats">×</button>
+    <span class="eyebrow">ARES-1 COMMAND TELEMETRY</span>
+    <h2 id="statsTitle">COLONY DASHBOARD</h2>
+    <div class="sub">LIVE METRICS · POWER PRIORITY · ACHIEVEMENTS</div>
+    <div class="stats-grid" id="statsSummaryCards"></div>
+    <h3>POWER GRID PRIORITY (BROWNOUT LOAD-SHEDDING)</h3>
+    <div class="prio-row" id="powerPrioRow">
+      <button class="prio-btn on" data-prio="balanced">BALANCED<br><small style="opacity:.7">All systems equal</small></button>
+      <button class="prio-btn" data-prio="lifesupport">LIFE SUPPORT<br><small style="opacity:.7">O₂ / Water / Food first</small></button>
+      <button class="prio-btn" data-prio="industry">INDUSTRY<br><small style="opacity:.7">Drills &amp; Materials first</small></button>
+    </div>
+    <h3>COLONY TRENDS (LAST 40 SAMPLES)</h3>
+    <div class="spark-grid" id="statsSparklines"></div>
+    <h3>ACHIEVEMENTS (<span id="achCountLabel">0 / 15</span>)</h3>
+    <div class="ach-grid" id="statsAchievements"></div>
+  </div>
+</div>
+
+<!-- SURFACE EXPEDITION SELECTOR MODAL -->
+<div id="expeditionModal" class="overlay" role="dialog" aria-modal="true" aria-labelledby="expTitle">
+  <div class="modal" style="width:min(620px,94vw);">
+    <button class="modalClose" id="expClose" aria-label="Close expedition selector">×</button>
+    <span class="eyebrow">ROVER OPERATIONS · SURFACE DEPLOYMENT</span>
+    <h2 id="expTitle">SELECT EXPEDITION TARGET</h2>
+    <div class="sub">CHOOSE A MARTIAN LANDMARK · HIGHER RISK YIELDS RARE RESEARCH &amp; ORE</div>
+    <div class="exp-grid" id="expChoices"></div>
+  </div>
+</div>
+
 <!-- CLEAR BASE CONFIRMATION MODAL -->
 <div id="clearBaseModal" class="overlay" style="display:none;z-index:90;">
   <div class="loadbox glass" style="max-width:460px;text-align:left;padding:24px 28px;border:1px solid rgba(240,128,112,0.5);box-shadow:0 14px 40px rgba(0,0,0,0.7);">
@@ -1206,7 +1271,13 @@ const TYPES={
   laser_defense:{name:'Planetary Defense Laser',short:'PDL',icon:'L⚡',cat:'logistics',cost:160,w:8,d:8,power:10,desc:'Intercepts & vaporizes incoming meteors within 110m'}
 };
 const state={mode:'title',sandbox:false,paused:false,speed:1,autoCycle:true,phase:.32,sol:1,solFraction:.32,simTime:0,pop:6,growth:0,res:{power:130,oxygen:180,water:140,food:150,materials:320,waterIce:45,ironOre:60,co2:50},rates:{power:0,oxygen:0,water:0,food:0,materials:0,waterIce:0,ironOre:0,co2:0},lights:true,labels:false,shadows:true,bloom:false,sound:true,storm:0,stormUntil:0,meteorUntil:0,nextEvent:55,stormIntervalTimer:300,selected:null,buildType:null,buildRotation:0,buildCat:'all',critical:0,won:false,unlockedPlots:new Set(['B3','B4','C2','C3','C4','C5','D2','D3','D4','D5','E3','E4']),heatmap:false,showMinimap:true,selectedPlot:'C3',
- research:0,terraform:0,techUnlocked:{},milestones:new Set(),expeditionTimer:0,tradeTimer:0,_hadStorm:false,_expeditionsDone:0,_tradesDone:0,_meteorsIntercepted:0,_tfMilestones:new Set(),difficulty:'normal'};
+ research:0,terraform:0,techUnlocked:{},milestones:new Set(),expeditionTimer:0,activeExpedition:null,tradeTimer:0,_hadStorm:false,_expeditionsDone:0,_tradesDone:0,_meteorsIntercepted:0,_tfMilestones:new Set(),difficulty:'normal',powerPriority:'balanced',history:{pop:[],power:[],materials:[],terraform:[]}};
+const EXPEDITION_TARGETS=[
+ {id:'crater',name:'Crater Field',sols:1.8,risk:'low',riskLabel:'LOW RISK',desc:'Survey nearby basalt craters for salvageable iron & materials.',reward:{materials:[30,55],ironOre:[18,34],waterIce:[4,10],rp:[6,12]}},
+ {id:'polar',name:'Polar Ice Cap',sols:2.5,risk:'low',riskLabel:'LOW RISK',desc:'Extract deep boreal water ice cores and atmospheric data.',reward:{waterIce:[28,50],water:[20,38],materials:[15,30],rp:[12,22]}},
+ {id:'valles',name:'Valles Marineris',sols:3.5,risk:'med',riskLabel:'MED RISK',desc:'Explore canyon strata for dense ore seams and science artifacts.',reward:{materials:[65,110],ironOre:[35,60],rp:[26,42]}},
+ {id:'olympus',name:'Olympus Mons',sols:4.5,risk:'high',riskLabel:'HIGH RISK',desc:'High-altitude volcanic survey. Huge research & terraforming payoff.',reward:{materials:[95,160],rp:[55,85],terraform:[1.2,2.4]}}
+];
 const TECH_TREE=[
   {id:'efficient_solar',name:'Solar Efficiency',cost:50,desc:'Solar arrays +20% output'},
   {id:'better_food',name:'AgriBoost',cost:40,desc:'Greenhouses +25% food yield'},
@@ -1618,6 +1689,44 @@ function buildSky(){
  const mat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms,vertexShader:`varying vec3 vDir;void main(){vDir=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying vec3 vDir;uniform vec3 topColor;uniform vec3 horizonColor;uniform vec3 bottomColor;uniform vec3 sunDir;uniform vec3 sunColor;uniform float night;void main(){float h=normalize(vDir).y;vec3 col=mix(horizonColor,topColor,pow(max(h,0.),.52));col=mix(col,bottomColor,smoothstep(0.,-.35,h));float sd=max(dot(normalize(vDir),normalize(sunDir)),0.);col+=sunColor*(pow(sd,1600.)*2.2+pow(sd,90.)*.16+pow(sd,8.)*.035)*(1.-night);gl_FragColor=vec4(col,1.);}`});
  sky=mesh(new THREE.SphereGeometry(680,32,20),mat,scene);sky.castShadow=false;sky.receiveShadow=false;
  const sg=new THREE.BufferGeometry(),sp=[];for(let i=0;i<500;i++){const a=rr(0,Math.PI*2),y=rr(.08,.95),r=600;sp.push(Math.cos(a)*r*Math.sqrt(1-y*y),y*r,Math.sin(a)*r*Math.sqrt(1-y*y))}sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0xf6dfd0,size:.75,transparent:true,opacity:0,depthWrite:false}));scene.add(stars);
+ buildTerraFlora();
+}
+// Visual Terraforming Flora — single InstancedMesh blooming as state.terraform climbs
+let terraFloraMesh=null,terraFloraData=[];
+function buildTerraFlora(){
+ if(terraFloraMesh){scene.remove(terraFloraMesh);terraFloraMesh.geometry.dispose();terraFloraMesh.material.dispose();}
+ const count=180;
+ const geo=new THREE.DodecahedronGeometry(1,0);geo.scale(1.1,.45,1.0);
+ const mat=new THREE.MeshStandardMaterial({color:0x4f7f44,roughness:.92,metalness:0});
+ terraFloraMesh=new THREE.InstancedMesh(geo,mat,count);
+ terraFloraMesh.receiveShadow=true;terraFloraMesh.castShadow=false;
+ terraFloraData=[];
+ for(let i=0;i<count;i++){
+  const ang=(i*2.399963)+(hash(i,17)-.5)*.35;
+  const rad=22+Math.pow(hash(i,41),.72)*96;
+  const x=Math.cos(ang)*rad,z=Math.sin(ang)*rad;
+  const maxS=rr(.45,1.65);
+  const thr=1+i/count*72; // starts emerging at 1% TF, full lush bloom by 73%
+  terraFloraData.push({x,z,y:terrainHeight(x,z)+.08,maxS,thr,rot:rr(0,6.28)});
+  tempObj.position.set(x,-50,z);tempObj.scale.setScalar(0);tempObj.updateMatrix();
+  terraFloraMesh.setMatrixAt(i,tempObj.matrix);
+  terraFloraMesh.setColorAt(i,new THREE.Color().setHSL(rr(.26,.34),rr(.36,.55),rr(.28,.44)));
+ }
+ terraFloraMesh.instanceMatrix.needsUpdate=true;
+ if(terraFloraMesh.instanceColor)terraFloraMesh.instanceColor.needsUpdate=true;
+ scene.add(terraFloraMesh);
+}
+function updateTerraFlora(){
+ if(!terraFloraMesh)return;
+ const tf=state.terraform;
+ for(let i=0;i<terraFloraData.length;i++){
+  const d=terraFloraData[i];
+  const f=smooth(clamp((tf-d.thr)/12,0,1));
+  if(f<=0.01){tempObj.position.set(d.x,-50,d.z);tempObj.scale.setScalar(0);}
+  else{tempObj.position.set(d.x,d.y+d.maxS*f*.12,d.z);tempObj.rotation.set(0,d.rot,0);tempObj.scale.set(d.maxS*f,d.maxS*f*(.6+f*.4),d.maxS*f);}
+  tempObj.updateMatrix();terraFloraMesh.setMatrixAt(i,tempObj.matrix);
+ }
+ terraFloraMesh.instanceMatrix.needsUpdate=true;
 }
 
 // ---------- Modular building generator. Every module shares a construction grammar. ----------
@@ -1904,13 +2013,14 @@ function makeBuilding(type,ghostMode=false){
   }
   box(g,MAT.panel,0,4.6,0,9.6,.4,1.6);
  }else if(type==='laser_defense'){
-  // Planetary Defense Laser turret
+  // Planetary Defense Laser turret (rotatable yaw head)
   cyl(g,MAT.dark,0,.55,0,3.4,1.0,16);
   cyl(g,MAT.ivory,0,1.7,0,2.3,1.5,16);
-  box(g,MAT.orange,0,2.8,0,2.8,1.2,2.4);
-  const barrel=cyl(g,MAT.metal,0,4.2,0.8,.38,4.2,12);barrel.rotation.x=-.48;
-  lightMesh(g,0,5.9,1.85,.45,.45,.45,MAT.cyan);
-  for(const sx of[-1.7,1.7])box(g,MAT.panel,sx,2.8,0,.3,1.8,2.2);
+  const head=new THREE.Group();head.position.set(0,2.8,0);head.userData.turretYaw=true;g.add(head);
+  box(head,MAT.orange,0,0,0,2.8,1.2,2.4);
+  const barrel=cyl(head,MAT.metal,0,1.4,0.8,.38,4.2,12);barrel.rotation.x=-.48;
+  lightMesh(head,0,3.1,1.85,.45,.45,.45,MAT.cyan);
+  for(const sx of[-1.7,1.7])box(head,MAT.panel,sx,0,0,.3,1.8,2.2);
  }else if(type==='tunnel'){
   const tube=mesh(new THREE.CylinderGeometry(1.18,1.18,4,16,1,true),MAT.ivory,g,0,1.45,0);tube.rotation.z=Math.PI/2;for(const x of[-2,2]){const r=ring(g,MAT.dark,x,1.45,0,1.2,.13,0);r.rotation.y=Math.PI/2}lightMesh(g,0,2.6,0,1.6,.1,.2,MAT.cyan);
  }
@@ -1936,22 +2046,27 @@ function validPlacement(type,x,z,rotation=0,ignoreId=-1){
  if(buildings.some(b=>b.id!==ignoreId&&overlap(probe,b)))return{ok:false,reason:'Footprint obstructed'};
  if(!state.sandbox&&state.res.materials<TYPES[type].cost)return{ok:false,reason:'Insufficient materials'};return{ok:true,reason:'Valid deployment site'};
 }
+let previewLinesGroup=null;
+function clearPreviewLines(){if(previewLinesGroup){scene.remove(previewLinesGroup);disposeGroup(previewLinesGroup);previewLinesGroup=null;}}
 function selectBuild(type){if(state.mode==='title')return;state.buildType=state.buildType===type?null:type;state.buildRotation=0;selectBuilding(null);document.querySelectorAll('.buildCard').forEach(b=>b.classList.toggle('active',b.dataset.type===state.buildType));canvas.classList.toggle('building',!!state.buildType);$('cancelBuild').hidden=!state.buildType;
- if(ghost){scene.remove(ghost);disposeGroup(ghost);ghost.userData.ghostMat.dispose();ghost=null}if(state.buildType){ghost=makeBuilding(state.buildType,true);scene.add(ghost);$('hintText').innerHTML=`<b>${TYPES[type].name.toUpperCase()}</b> · ${TYPES[type].cost} materials · click to deploy`;audio.play('select')}else $('hintText').innerHTML='<b>SELECT A MODULE</b> · click the terrain to deploy';updateBuildCards()}
+ clearPreviewLines();
+ const badge=$('buildStatusBadge');if(badge){badge.className='';badge.style.display='none';}
+ if(ghost){scene.remove(ghost);disposeGroup(ghost);ghost.userData.ghostMat.dispose();ghost=null}if(state.buildType){ghost=makeBuilding(state.buildType,true);scene.add(ghost);$('hintText').innerHTML=`<b>${TYPES[type].name.toUpperCase()}</b> · ${TYPES[type].cost} MAT · click to deploy`;audio.play('select')}else $('hintText').innerHTML='<b>SELECT A MODULE</b> · click the terrain to deploy';updateBuildCards()}
 function updateGhost(clientX,clientY){
   if(!ghost)return;
   const p=screenToGround(clientX,clientY);
-  if(!p){ghost.visible=false;return}
+  if(!p){ghost.visible=false;clearPreviewLines();return}
   ghost.visible=true;
   ghostPos.set(Math.round(p.x/GRID)*GRID,0,Math.round(p.z/GRID)*GRID);
-  ghost.position.set(ghostPos.x,terrainHeight(ghostPos.x,ghostPos.z)+.08,ghostPos.z);
+  const gy=terrainHeight(ghostPos.x,ghostPos.z);
+  ghost.position.set(ghostPos.x,gy+.08,ghostPos.z);
   ghost.rotation.y=THREE.MathUtils.degToRad(state.buildRotation);
   const v=validPlacement(state.buildType,ghostPos.x,ghostPos.z,state.buildRotation);
   ghostValid=v.ok;
   ghost.userData.ghostMat.color.setHex(v.ok?0x77e5aa:0xf07062);
   ghost.userData.ghostMat.emissive.setHex(v.ok?0x225533:0x551f18);
   ghost.userData.reason=v.reason;
-  // Road-snap hint: show amber badge when placement is within 5 units of a road
+  // Road-snap hint
   const gx=ghostPos.x, gz=ghostPos.z, gr=Math.hypot(gx,gz);
   const nearInner=Math.abs(gr-34)<6, nearOuter=Math.abs(gr-64)<6, nearPerim=Math.abs(gr-86)<6, nearFrontier=Math.abs(gr-118)<6;
   const nearNS=Math.abs(gx)<6 && Math.abs(gz)<=120;
@@ -1959,6 +2074,33 @@ function updateGhost(clientX,clientY){
   const nearRoad=nearInner||nearOuter||nearPerim||nearFrontier||nearNS||nearWE;
   const rh=$('roadHint');
   if(rh)rh.style.display=nearRoad?'inline':'none';
+  // 3D Connection Preview Lines (cyan = pressurized, amber = power link)
+  clearPreviewLines();
+  previewLinesGroup=new THREE.Group();
+  const tDef=TYPES[state.buildType];
+  let linkCount=0;
+  for(const b of buildings){
+   const dist=Math.hypot(b.x-gx,b.z-gz);
+   const isRelay=(state.buildType==='pylon'||state.buildType==='substation'||b.type==='pylon'||b.type==='substation');
+   const maxPwr=isRelay?40:14;
+   const canPress=tDef.pressurized&&TYPES[b.type].pressurized&&((state.buildType==='tunnel'||b.type==='tunnel')?dist<=10.2:dist<=17);
+   if(canPress){
+    const mat=new THREE.LineBasicMaterial({color:0x6ae0cc,transparent:true,opacity:.9});
+    previewLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V3(gx,gy+2,gz),V3(b.x,terrainHeight(b.x,b.z)+2,b.z)]),mat));
+    linkCount++;
+   }else if((tDef.power||tDef.powerGen||isRelay)&&dist<=maxPwr){
+    const mat=new THREE.LineBasicMaterial({color:0xf2a65a,transparent:true,opacity:.65});
+    previewLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V3(gx,gy+3.5,gz),V3(b.x,terrainHeight(b.x,b.z)+3.5,b.z)]),mat));
+    linkCount++;
+   }
+  }
+  scene.add(previewLinesGroup);
+  const badge=$('buildStatusBadge');
+  if(badge){
+   badge.style.display='inline';
+   badge.className=v.ok?'ok':'bad';
+   badge.textContent=v.ok?(linkCount>0?`✓ VALID · ${linkCount} LINK${linkCount>1?'S':''}`:'✓ VALID SITE'):`✗ ${v.reason.toUpperCase()}`;
+  }
 }
 function placeGhost(){if(!ghost||!ghost.visible)return;const v=validPlacement(state.buildType,ghostPos.x,ghostPos.z,state.buildRotation);if(!v.ok){toast(v.reason);audio.play('error');return}pushUndo();const type=state.buildType;state.res.materials=state.sandbox?state.res.materials:state.res.materials-TYPES[type].cost;const b=addBuilding(type,ghostPos.x,ghostPos.z,state.buildRotation);spawnDust(b.x,terrainHeight(b.x,b.z)+.4,b.z,18,0xc27a52);audio.play('place');logEvent(`${TYPES[type].name} deployed`,'CONSTRUCTION');toast(`${TYPES[type].name} online`);selectBuilding(b.id)}
 function afterBaseChange(){computeNetwork();syncVehicles();syncAgents();updateHUD();updateInfo();updateLabels()}
@@ -2022,7 +2164,7 @@ function computeNetwork(){
   connectionGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),lineMat));
  }
 }
-function snapshot(){return{version:2,seed,state:{sandbox:state.sandbox,phase:state.phase,sol:state.sol,solFraction:state.solFraction,simTime:state.simTime,pop:state.pop,growth:state.growth,res:{...state.res},stormUntil:state.stormUntil,nextEvent:state.nextEvent,won:state.won,unlockedPlots:Array.from(state.unlockedPlots),selectedPlot:state.selectedPlot,startMode:state.startMode||'prebuilt',COLONISTS:COLONISTS.map(c=>({...c})),rovers:rovers.map(r=>({id:r.id,type:r.type,battery:r.battery,task:r.task,cargo:r.cargo,home:r.home})),drones:drones.map(d=>({id:d.id,type:d.type,battery:d.battery,task:d.task,cargo:d.cargo,home:d.home})),research:state.research,terraform:state.terraform,techUnlocked:{...state.techUnlocked},milestones:Array.from(state.milestones),expeditionTimer:state.expeditionTimer,tradeTimer:state.tradeTimer,difficulty:state.difficulty||'normal',expeditionsDone:state._expeditionsDone||0,tradesDone:state._tradesDone||0,meteorsIntercepted:state._meteorsIntercepted||0,tfMilestones:Array.from(state._tfMilestones||[])},nextId,coreId,buildings:buildings.map(b=>({id:b.id,type:b.type,x:b.x,z:b.z,rotation:b.rotation,health:b.health,operational:b.operational,lights:b.lights,core:b.core,failure:b.failure}))}}
+function snapshot(){return{version:2,seed,state:{sandbox:state.sandbox,phase:state.phase,sol:state.sol,solFraction:state.solFraction,simTime:state.simTime,pop:state.pop,growth:state.growth,res:{...state.res},stormUntil:state.stormUntil,nextEvent:state.nextEvent,won:state.won,unlockedPlots:Array.from(state.unlockedPlots),selectedPlot:state.selectedPlot,startMode:state.startMode||'prebuilt',COLONISTS:COLONISTS.map(c=>({...c})),rovers:rovers.map(r=>({id:r.id,type:r.type,battery:r.battery,task:r.task,cargo:r.cargo,home:r.home})),drones:drones.map(d=>({id:d.id,type:d.type,battery:d.battery,task:d.task,cargo:d.cargo,home:d.home})),research:state.research,terraform:state.terraform,techUnlocked:{...state.techUnlocked},milestones:Array.from(state.milestones),expeditionTimer:state.expeditionTimer,activeExpedition:state.activeExpedition||null,tradeTimer:state.tradeTimer,difficulty:state.difficulty||'normal',powerPriority:state.powerPriority||'balanced',expeditionsDone:state._expeditionsDone||0,tradesDone:state._tradesDone||0,meteorsIntercepted:state._meteorsIntercepted||0,tfMilestones:Array.from(state._tfMilestones||[]),history:state.history},nextId,coreId,buildings:buildings.map(b=>({id:b.id,type:b.type,x:b.x,z:b.z,rotation:b.rotation,health:b.health,operational:b.operational,lights:b.lights,core:b.core,failure:b.failure}))}}
 function restore(s){
  if(!s||s.version!==2||!Array.isArray(s.buildings)||!s.state)throw new Error('Invalid ARES-1 save');
  clearBuildings();if(s.state.unlockedPlots&&Array.isArray(s.state.unlockedPlots))state.unlockedPlots=new Set(s.state.unlockedPlots);for(const cid of['C3','C4','D3','D4'])state.unlockedPlots.add(cid);
@@ -2039,8 +2181,11 @@ function restore(s){
   state.techUnlocked=s.state.techUnlocked||{};
   state.milestones=new Set(s.state.milestones||[]);
   state.expeditionTimer=+s.state.expeditionTimer||0;
+  state.activeExpedition=s.state.activeExpedition||null;
   state.tradeTimer=+s.state.tradeTimer||0;
   state.difficulty=s.state.difficulty||'normal';
+  state.powerPriority=s.state.powerPriority||'balanced';
+  state.history=(s.state.history&&Array.isArray(s.state.history.pop))?s.state.history:{pop:[],power:[],materials:[],terraform:[]};
   state._expeditionsDone=+s.state.expeditionsDone||0;
   state._tradesDone=+s.state.tradesDone||0;
   state._meteorsIntercepted=+s.state.meteorsIntercepted||0;
@@ -2065,7 +2210,11 @@ function pressurizedHousing(){return buildings.reduce((n,b)=>{const t=TYPES[b.ty
 function daylight(){return Math.max(0,Math.sin((state.phase-.25)*Math.PI*2))}
 function calculateRates(){
  let solar=0,nuclear=0,use=0,oxygen=0,water=0,food=0,materials=0,waterIce=0,ironOre=0,co2=0;
- const brownout=state.res.power<=.01&&state.rates.power<0,scale=brownout?.12:1;
+ const brownout=state.res.power<=.01&&state.rates.power<0;
+ const prio=state.powerPriority||'balanced';
+ const scale=brownout?.12:1;
+ const lifeScale=brownout?(prio==='lifesupport'?0.88:prio==='industry'?0.08:0.12):1;
+ const indScale=brownout?(prio==='industry'?0.88:prio==='lifesupport'?0.06:0.12):1;
  const railCount=buildings.filter(b=>b.type==='rail_depot'&&b.operational&&b.health>15).length;
  const railDrillMult=1+Math.min(3,railCount)*0.15;
  const tfWindMult=state.terraform>=5?1.5:1.0;
@@ -2094,13 +2243,13 @@ function calculateRates(){
     if(b.type==='greenwall') state.terraform=Math.min(100,state.terraform+0.0012);
     if(b.type==='terraformer') state.terraform=Math.min(100,state.terraform+0.0032*tfAtmoMult);
   }else{
-   water-=(t.waterUse||0)*scale;
-   food+=(t.food||0)*scale;
-   materials+=(t.materials||0)*scale;
-   oxygen+=(t.oxygen||0)*scale;
-   waterIce+=(t.waterIce||0)*scale;
-   ironOre+=(t.ironOre||0)*scale;
-   co2+=(t.co2||0)*scale;
+   water-=(t.waterUse||0)*lifeScale;
+   food+=(t.food||0)*lifeScale;
+   materials+=(t.materials||0)*indScale;
+   oxygen+=(t.oxygen||0)*lifeScale;
+   waterIce+=(t.waterIce||0)*indScale;
+   ironOre+=(t.ironOre||0)*indScale;
+   co2+=(t.co2||0)*indScale;
   }
  }
  use+=state.pop*.22;oxygen-=state.pop*1.25;water-=state.pop*.95;food-=state.pop*1.2;
@@ -2201,10 +2350,17 @@ function simulate(dtSol){
  if(state.expeditionTimer>0){
   state.expeditionTimer-=dtSol;
   if(state.expeditionTimer<=0){
-   const gain={materials:rr(25,55),ironOre:rr(10,30),waterIce:rr(5,20)};
-   Object.keys(gain).forEach(k=>state.res[k]=Math.min((state.res[k]||0)+gain[k],99999));
-   toast(`Expedition returned! +${gain.materials} MAT, +${gain.ironOre} ore, +${gain.waterIce} ice`);
-   logEvent('Surface expedition completed successfully','EXPEDITION');
+   const exp=EXPEDITION_TARGETS.find(x=>x.id===state.activeExpedition)||EXPEDITION_TARGETS[0];
+   const gained=[];
+   for(const [k,rng] of Object.entries(exp.reward)){
+    const amt=k==='terraform'?+rr(rng[0],rng[1]).toFixed(1):Math.round(rr(rng[0],rng[1]));
+    if(k==='rp'){state.research+=amt;gained.push(`+${amt} RP`);}
+    else if(k==='terraform'){state.terraform=Math.min(100,state.terraform+amt);gained.push(`+${amt}% TF`);}
+    else{state.res[k]=Math.min((state.res[k]||0)+amt,capacities()[k]||99999);gained.push(`+${amt} ${k==='materials'?'MAT':k==='ironOre'?'Fe':k==='waterIce'?'Ice':'H₂O'}`);}
+   }
+   toast(`${exp.name} expedition returned! ${gained.join(' · ')}`);
+   logEvent(`${exp.name} expedition complete (${gained.join(', ')})`,'EXPEDITION');
+   state.activeExpedition=null;
    state._expeditionsDone=(state._expeditionsDone||0)+1;
    audio.play('supply');
   }
@@ -2236,6 +2392,8 @@ function updateHUD(){
  if($('terraformVal'))$('terraformVal').textContent=state.terraform.toFixed(1)+'%';
  if($('rpHud'))$('rpHud').textContent=Math.floor(state.research);
  if($('rpVal'))$('rpVal').textContent=Math.floor(state.research);
+ updateObjectivesUI();
+ const tp=$('techPanel');if(tp&&tp.style.display==='block')updateTechPanel();
  updateBuildCards();if(state.selected)updateInfo();checkAchievements();
 }
 function updateBuildCards(){document.querySelectorAll('.buildCard').forEach(el=>{el.disabled=!state.sandbox&&state.res.materials<TYPES[el.dataset.type].cost})}
@@ -2273,7 +2431,8 @@ function updateInfo(){const b=buildings.find(v=>v.id===state.selected);if(!b)ret
  }
  if(b.type==='garage'){
   actions.push(['patrol','ROVER PATROL']);
-  actions.push(['expedition',state.expeditionTimer>0?`EXPEDITION: ${Math.ceil(state.expeditionTimer)} sol`:'SEND EXPEDITION']);
+  const expObj=state.activeExpedition?EXPEDITION_TARGETS.find(x=>x.id===state.activeExpedition):null;
+  actions.push(['expedition',state.expeditionTimer>0?`${expObj?expObj.name.toUpperCase():'EXPEDITION'}: ${Math.ceil(state.expeditionTimer)} sol`:'SURFACE EXPEDITION']);
  }
  if(b.type==='radar'||b.type==='dronehub')actions.push(['drone','DRONE FLIGHT']);
  if(b.type==='massdriver')actions.push(['cargopod','LAUNCH POD (−30 ORE)']);
@@ -2308,10 +2467,75 @@ else if(action==='trade'){
 else if(action==='expedition'){
  if(state.expeditionTimer>0){toast('Expedition already in progress');audio.play('error');return;}
  if(rovers.length===0){toast('Need at least 1 rover for expedition');audio.play('error');return;}
- state.expeditionTimer=rr(2.5,4);
- toast('Expedition launched! Returns in ~3 sols with resources');
- logEvent('Surface expedition team deployed','EXPEDITION');audio.play('select');
+ openExpeditionModal();
 }}
+function openExpeditionModal(){
+ const m=$('expeditionModal'),grid=$('expChoices');if(!m||!grid)return;
+ grid.innerHTML=EXPEDITION_TARGETS.map(e=>{
+  const rtxt=Object.entries(e.reward).map(([k,v])=>`${v[0]}–${v[1]} ${k==='materials'?'MAT':k==='ironOre'?'Fe':k==='waterIce'?'Ice':k==='water'?'H₂O':k==='rp'?'RP':'% TF'}`).join(' · ');
+  return `<button class="exp-card" onclick="launchExpedition('${e.id}')"><strong>${e.name.toUpperCase()}</strong><small>${e.desc}</small><small style="color:var(--ink);margin-top:6px;">⏱ ${e.sols} SOLS · ${rtxt}</small><span class="exp-risk ${e.risk}">${e.riskLabel}</span></button>`;
+ }).join('');
+ m.classList.add('show');audio.play('select');
+}
+window.launchExpedition=function(id){
+ const e=EXPEDITION_TARGETS.find(x=>x.id===id);if(!e)return;
+ state.activeExpedition=e.id;
+ state.expeditionTimer=e.sols;
+ $('expeditionModal').classList.remove('show');
+ toast(`Expedition dispatched to ${e.name}! Returns in ${e.sols} sols`);
+ logEvent(`Surface expedition team en route to ${e.name}`,'EXPEDITION');
+ audio.play('select');updateInfo();
+};
+function sparklineSVG(arr,color='#f2a65a'){
+ if(!arr||arr.length<2)return `<svg viewBox="0 0 180 34" width="100%" height="34"><line x1="0" y1="30" x2="180" y2="30" stroke="rgba(255,255,255,0.12)" stroke-width="1"/></svg>`;
+ const min=Math.min(...arr),max=Math.max(...arr),span=Math.max(1e-3,max-min);
+ const pts=arr.map((v,i)=>`${(i/(arr.length-1))*180},${30-((v-min)/span)*26}`).join(' ');
+ return `<svg viewBox="0 0 180 34" width="100%" height="34"><polyline fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" points="${pts}"/></svg>`;
+}
+function recordHistorySample(){
+ if(!state.history)state.history={pop:[],power:[],materials:[],terraform:[]};
+ const push=(k,v)=>{const a=state.history[k];a.push(+v.toFixed(1));if(a.length>40)a.shift();};
+ push('pop',state.pop);
+ push('power',state.rates.power||0);
+ push('materials',state.res.materials||0);
+ push('terraform',state.terraform||0);
+}
+function computeColonyScore(){
+ const habs=buildings.filter(b=>b.pressurized&&b.type!=='tunnel').length;
+ return Math.round(state.pop*25+habs*40+state.unlockedPlots.size*50+Object.keys(state.techUnlocked).length*120+state.terraform*30+_unlockedAchievements.size*100);
+}
+function renderStatsDashboard(){
+ const cards=$('statsSummaryCards'),sparks=$('statsSparklines'),achs=$('statsAchievements'),ac=$('achCountLabel');
+ if(!cards)return;
+ const avgMor=COLONISTS.length?Math.round(COLONISTS.reduce((s,c)=>s+(c.morale||0),0)/COLONISTS.length):0;
+ const score=computeColonyScore();
+ cards.innerHTML=[
+  ['COLONY SCORE',score.toLocaleString()],
+  ['POPULATION',`${state.pop} / ${pressurizedHousing()} BERTHS`],
+  ['AVG MORALE',avgMor+'%'],
+  ['SECTORS OPEN',`${state.unlockedPlots.size} / 36`],
+  ['MODULES BUILT',buildings.length],
+  ['TECHS UNLOCKED',`${Object.keys(state.techUnlocked).length} / ${TECH_TREE.length}`],
+  ['TERRAFORMING',state.terraform.toFixed(1)+'%'],
+  ['METEORS STOPPED',state._meteorsIntercepted||0]
+ ].map(([k,v])=>`<div class="stat-card"><small>${k}</small><strong>${v}</strong></div>`).join('');
+ const h=state.history||{pop:[],power:[],materials:[],terraform:[]};
+ sparks.innerHTML=[
+  ['POPULATION',state.pop,h.pop,'#8ed6ad'],
+  ['POWER NET / SOL',fmtRate(state.rates.power||0),h.power,'#f2a65a'],
+  ['MATERIALS',Math.floor(state.res.materials),h.materials,'#6ad5ff'],
+  ['TERRAFORM %',state.terraform.toFixed(1)+'%',h.terraform,'#c988e8']
+ ].map(([lbl,val,arr,col])=>`<div class="spark-box"><div class="spark-head"><span>${lbl}</span><b>${val}</b></div>${sparklineSVG(arr,col)}</div>`).join('');
+ if(ac)ac.textContent=`${_unlockedAchievements.size} / ${ACHIEVEMENTS.length}`;
+ if(achs)achs.innerHTML=ACHIEVEMENTS.map(a=>`<div class="ach-chip ${_unlockedAchievements.has(a.id)?'unlocked':''}" title="${a.desc}"><span>${a.icon}</span><div><b style="display:block;color:var(--ink)">${a.name}</b><small style="color:var(--muted)">${a.desc}</small></div></div>`).join('');
+ document.querySelectorAll('#powerPrioRow .prio-btn').forEach(btn=>btn.classList.toggle('on',btn.dataset.prio===(state.powerPriority||'balanced')));
+}
+function toggleStatsModal(force){
+ const m=$('statsModal');if(!m)return;
+ const open=force===undefined?!m.classList.contains('show'):force;
+ m.classList.toggle('show',open);
+ if(open)renderStatsDashboard();
+}
 let photoMode=false;
 function enterPhotoMode(){photoMode=true;document.querySelectorAll('.ui').forEach(el=>el.style.opacity='0');document.querySelectorAll('.ui').forEach(el=>el.style.pointerEvents='none');$('photoBtn').classList.add('on');$('photoBtn').style.opacity='1';$('photoBtn').style.pointerEvents='auto';toast('PHOTO MODE — P to exit · UI hidden');}
 function exitPhotoMode(){photoMode=false;document.querySelectorAll('.ui').forEach(el=>el.style.opacity='');document.querySelectorAll('.ui').forEach(el=>el.style.pointerEvents='');$('photoBtn').classList.remove('on');toast('Photo mode off');}
@@ -3822,12 +4046,16 @@ function triggerMeteor(){state.meteorUntil=state.simTime+15;logEvent('Meteor sho
 function spawnMeteor(){const tx=rr(-125,125),tz=rr(-100,100),start=V3(tx+95,125,tz-80),end=V3(tx,terrainHeight(tx,tz),tz),m=mesh(new THREE.IcosahedronGeometry(.52,0),new THREE.MeshBasicMaterial({color:0xffd29a}),scene);m.castShadow=false;meteors.push({mesh:m,start,end,t:0,duration:rr(.95,1.6)})}
 const laserBeams=[];
 function fireDefenseLaser(turret, targetPos){
+ if(turret.mesh){
+  const dx=targetPos.x-turret.x,dz=targetPos.z-turret.z;
+  turret.mesh.traverse(o=>{if(o.userData.turretYaw)o.rotation.y=Math.atan2(dx,dz)-turret.mesh.rotation.y;});
+ }
  const startPos=V3(turret.x, terrainHeight(turret.x,turret.z)+5.9, turret.z);
  const beamMat=new THREE.MeshBasicMaterial({color:0x6ae0cc,transparent:true,opacity:.92});
  const d=tempV.copy(targetPos).sub(startPos), len=d.length();
  const beam=new THREE.Mesh(unitCylinder,beamMat);
  beam.position.copy(startPos).add(targetPos).multiplyScalar(.5);
- beam.scale.set(.18,len,.18);
+ beam.scale.set(.2,len,.2);
  beam.quaternion.setFromUnitVectors(V3(0,1,0),d.normalize());
  scene.add(beam);
  laserBeams.push({mesh:beam,life:.26,max:.26});
@@ -3855,7 +4083,7 @@ function updateMeteors(dt){
     continue;
    }
   }
-  if(f>=1){const p=m.end;spawnDust(p.x,p.y,p.z,24,0xe18b54);let nearest=null,dist=1e9;for(const b of buildings){const d=Math.hypot(b.x-p.x,b.z-p.z);if(d<dist){dist=d;nearest=b}}if(nearest&&dist<15){nearest.health=Math.max(0,nearest.health-rr(12,30));if(nearest.health<35)nearest.operational=false;logEvent(`${TYPES[nearest.type].name} suffered impact damage`,'IMPACT');updateHUD()}scene.remove(m.mesh);m.mesh.geometry.dispose();m.mesh.material.dispose();meteors.splice(i,1);audio.play('impact')}
+  if(f>=1){const p=m.end;spawnDust(p.x,p.y,p.z,24,0xe18b54);camShake=Math.max(camShake,.28);let nearest=null,dist=1e9;for(const b of buildings){const d=Math.hypot(b.x-p.x,b.z-p.z);if(d<dist){dist=d;nearest=b}}if(nearest&&dist<15){nearest.health=Math.max(0,nearest.health-rr(12,30));if(nearest.health<35)nearest.operational=false;logEvent(`${TYPES[nearest.type].name} suffered impact damage`,'IMPACT');updateHUD()}scene.remove(m.mesh);m.mesh.geometry.dispose();m.mesh.material.dispose();meteors.splice(i,1);audio.play('impact')}
  }
 }
 function triggerRandomEvent(){const e=pick(['storm','meteor','failure','supply','radiation','surge','breach']);
@@ -3991,7 +4219,7 @@ canvas.addEventListener('pointercancel',()=>{walkDragging=false});canvas.addEven
 function togglePause(){if(state.mode!=='play'&&state.mode!=='paused')return;state.paused=!state.paused;state.mode=state.paused?'paused':'play';$('pauseBtn').textContent=state.paused?'RESUME':'PAUSE';$('pauseBtn').classList.toggle('on',state.paused);toast(state.paused?'Simulation paused':'Simulation resumed')}
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=true;if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();e.shiftKey?redo():undo();return}if((e.ctrlKey||e.metaKey)&&e.code==='KeyY'){e.preventDefault();redo();return}if(e.code==='Space'){e.preventDefault();togglePause()}else if(e.code==='KeyR'&&state.buildType){state.buildRotation=(state.buildRotation+90)%360;if(ghost)ghost.rotation.y=THREE.MathUtils.degToRad(state.buildRotation);toast('Rotation '+state.buildRotation+'°')}else if(e.code==='KeyX'){if(state.selected)moduleAction('delete')}else if(e.code==='KeyF'){walkMode?exitWalk():enterWalk()}else if(e.key==='?'||e.code==='KeyF1')toggleHelp();
   else if(e.code==='KeyM'){$('mapBtn').click();}
-  else if(e.code==='KeyH'){$('heatmapBtn').click();}else if(e.code==='KeyP'){togglePhotoMode();}else if(PRESETS[e.key])PRESETS[e.key]();else if(e.code==='Escape'){if($('help').classList.contains('show'))toggleHelp(false);else if(state.buildType)selectBuild(state.buildType);else selectBuilding(null)}});
+  else if(e.code==='KeyH'){$('heatmapBtn').click();}else if(e.code==='KeyP'){togglePhotoMode();}else if(e.code==='KeyT'){$('techBtn').click();}else if(e.code==='Tab'){e.preventDefault();toggleStatsModal();}else if(PRESETS[e.key])PRESETS[e.key]();else if(e.code==='Escape'){if($('statsModal')?.classList.contains('show'))toggleStatsModal(false);else if($('expeditionModal')?.classList.contains('show'))$('expeditionModal').classList.remove('show');else if($('help').classList.contains('show'))toggleHelp(false);else if(state.buildType)selectBuild(state.buildType);else selectBuilding(null)}});
 addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{for(const k of Object.keys(keys))keys[k]=false;if(state.mode==='play')togglePause()});
 for(const b of document.querySelectorAll('[data-move]')){const code={forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD'}[b.dataset.move];b.addEventListener('pointerdown',e=>{e.preventDefault();keys[code]=true;b.setPointerCapture(e.pointerId)});for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys[code]=false)}
 
@@ -4001,7 +4229,19 @@ $('pauseBtn').onclick=togglePause;$('speedBtn').onclick=()=>{const speeds=[1,2,4
 $('cycleBtn').onclick=()=>{state.autoCycle=!state.autoCycle;$('cycleBtn').classList.toggle('on',state.autoCycle)};$('timeSlider').oninput=e=>{state.phase=+e.target.value/1000;updateSun()};
 $('walkBtn').onclick=()=>walkMode?exitWalk():enterWalk();$('stormBtn').onclick=triggerStorm;$('meteorBtn').onclick=triggerMeteor;
 $('lightsBtn').onclick=()=>{state.lights=!state.lights;$('lightsBtn').classList.toggle('on',state.lights);applyLights()};$('labelsBtn').onclick=()=>{state.labels=!state.labels;$('labelsBtn').classList.toggle('on',state.labels);if(districtLabelsGroup)districtLabelsGroup.visible=state.labels;updateLabels()};
-$('techBtn').onclick=()=>{const p=$('techPanel');p.style.display=p.style.display==='none'?'block':'none';if(p.style.display!=='none')updateTechPanel();};
+$('techBtn').onclick=()=>{const p=$('techPanel');const show=p.style.display==='none'||!p.style.display;p.style.display=show?'block':'none';if(show)updateTechPanel();};
+if($('techCloseBtn'))$('techCloseBtn').onclick=()=>{$('techPanel').style.display='none';};
+if($('statsBtn'))$('statsBtn').onclick=()=>toggleStatsModal();
+if($('statsClose'))$('statsClose').onclick=()=>toggleStatsModal(false);
+if($('statsModal'))$('statsModal').addEventListener('click',e=>{if(e.target===$('statsModal'))toggleStatsModal(false)});
+if($('expClose'))$('expClose').onclick=()=>$('expeditionModal').classList.remove('show');
+if($('expeditionModal'))$('expeditionModal').addEventListener('click',e=>{if(e.target===$('expeditionModal'))$('expeditionModal').classList.remove('show')});
+if($('powerPrioRow'))$('powerPrioRow').onclick=e=>{
+ const btn=e.target.closest('[data-prio]');if(!btn)return;
+ state.powerPriority=btn.dataset.prio;
+ calculateRates();renderStatsDashboard();
+ toast('Power priority: '+state.powerPriority.toUpperCase());audio.play('select');
+};
 $('photoBtn').onclick=togglePhotoMode;
 function cycleDifficulty(){const modes=['normal','survival','builder'];const i=modes.indexOf(state.difficulty||'normal');state.difficulty=modes[(i+1)%3];const labels={normal:'NORMAL',survival:'SURVIVAL',builder:'BUILDER'};$('difficultyBtn').textContent=labels[state.difficulty];$('difficultyBtn').style.color=state.difficulty==='survival'?'var(--red)':state.difficulty==='builder'?'var(--green)':'var(--amber)';toast('Difficulty: '+state.difficulty.toUpperCase()+(state.difficulty==='survival'?' — Harsh conditions, faster wear':state.difficulty==='builder'?' — Relaxed drain, slower wear':' — Standard mission rules'));}
 $('difficultyBtn').onclick=cycleDifficulty;
@@ -4056,11 +4296,9 @@ $('beginBtn').onclick=()=>{
 };
 if($('missionPopupBtn')){
   $('missionPopupBtn').onclick = () => {
-    if(typeof switchGuideTab === 'function'){
-      $('guideModal').style.display = 'flex';
-      switchGuideTab('missions');
-      audio.play('select');
-    }
+    toggleHelp(true);
+    if(typeof switchGuideTab === 'function') switchGuideTab('missions');
+    audio.play('select');
   };
 }
 if($('beginScratchBtn')){
@@ -4765,7 +5003,7 @@ function initialBase(){
   ], true, 'catmullrom', 0.25);
  afterBaseChange();applyLights();updateSun();
 }
-function resetGame(){Object.assign(state,{mode:'play',sandbox:false,paused:false,speed:1,phase:.32,sol:1,solFraction:.32,simTime:0,pop:6,growth:0,storm:0,stormUntil:0,meteorUntil:0,nextEvent:55,selected:null,buildType:null,critical:0,won:false,research:0,terraform:0,techUnlocked:{},milestones:new Set(),expeditionTimer:0,tradeTimer:0,_hadStorm:false,_expeditionsDone:0,_tradesDone:0,_meteorsIntercepted:0,_tfMilestones:new Set()});Object.assign(state.res,{power:130,oxygen:180,water:140,food:150,materials:320});state.unlockedPlots=new Set(['B3','B4','C2','C3','C4','C5','D2','D3','D4','D5','E3','E4']);state.selectedPlot='C3';buildPlotBorders();updateSectorCardUI();updateMinimap();if(ghost){scene.remove(ghost);disposeGroup(ghost);ghost.userData.ghostMat.dispose();ghost=null}selectBuilding(null);selectBuild(null);initialBase();$('speedBtn').textContent='1×';$('pauseBtn').textContent='PAUSE';$('pauseBtn').classList.remove('on');updateModeUI();resetView();toast('New ARES-1 mission established');logEvent('Base systems restarted','SYSTEM')}
+function resetGame(){Object.assign(state,{mode:'play',sandbox:false,paused:false,speed:1,phase:.32,sol:1,solFraction:.32,simTime:0,pop:6,growth:0,storm:0,stormUntil:0,meteorUntil:0,nextEvent:55,selected:null,buildType:null,critical:0,won:false,research:0,terraform:0,techUnlocked:{},milestones:new Set(),expeditionTimer:0,activeExpedition:null,tradeTimer:0,_hadStorm:false,_expeditionsDone:0,_tradesDone:0,_meteorsIntercepted:0,_tfMilestones:new Set(),powerPriority:'balanced',history:{pop:[],power:[],materials:[],terraform:[]}});Object.assign(state.res,{power:130,oxygen:180,water:140,food:150,materials:320});state.unlockedPlots=new Set(['B3','B4','C2','C3','C4','C5','D2','D3','D4','D5','E3','E4']);state.selectedPlot='C3';clearPreviewLines();buildPlotBorders();updateTerraFlora();updateSectorCardUI();updateMinimap();if(ghost){scene.remove(ghost);disposeGroup(ghost);ghost.userData.ghostMat.dispose();ghost=null}selectBuilding(null);selectBuild(null);initialBase();$('speedBtn').textContent='1×';$('pauseBtn').textContent='PAUSE';$('pauseBtn').classList.remove('on');updateModeUI();resetView();toast('New ARES-1 mission established');logEvent('Base systems restarted','SYSTEM')}
 async function init(){
  try{
   $('loadStatus').textContent='SCULPTING UTOPIA PLANITIA';$('loadFill').style.width='14%';await frame();buildTerrain();
@@ -4776,7 +5014,7 @@ async function init(){
   window.__SCENE_READY__=true;window.__GAME_READY__=true;lastTime=performance.now();requestAnimationFrame(loop);
  }catch(e){console.error(e);$('loadStatus').textContent='STARTUP FAULT · '+e.message;$('beginBtn').textContent='Reload to retry';$('beginBtn').disabled=false;$('beginBtn').onclick=()=>location.reload()}
 }
-let lastTime=0,hudTimer=0,frameEMA=16,qualityTimer=0;
+let lastTime=0,hudTimer=0,colonistTimer=0,histTimer=0,floraTimer=0,frameEMA=16,qualityTimer=0;
 function loop(now){requestAnimationFrame(loop);let dt=Math.min(.05,Math.max(0,(now-lastTime)/1000));lastTime=now;frameEMA=lerp(frameEMA,dt*1000,.025);qualityTimer+=dt;
  if(camTransition){
    camTransition.elapsed += dt;
@@ -4794,7 +5032,7 @@ function loop(now){requestAnimationFrame(loop);let dt=Math.min(.05,Math.max(0,(n
    camera.position.x += (Math.random() - 0.5) * camShake;
    camera.position.y += (Math.random() - 0.5) * camShake;
  }
- if(state.mode==='play'&&!state.paused){const sdt=dt*state.speed;state.simTime+=sdt;state.sol=1+Math.floor(state.simTime/DAY_SECONDS);if(state.autoCycle)state.phase=(state.phase+sdt/DAY_SECONDS)%1;state.solFraction=state.phase;simulate(sdt/DAY_SECONDS);for(const a of agents)updateAgent(a,sdt);updateRovers(sdt);updateDrones(sdt);updateRocket(sdt);updateFallingBooster(sdt);updateMeteors(sdt);updateWeather(sdt);updateParticles(sdt);updateSun();audio.update();hudTimer+=dt;if(hudTimer>.25){hudTimer=0;updateHUD();updateMinimap();updateLiveInspector()}}
+ if(state.mode==='play'&&!state.paused){const sdt=dt*state.speed;state.simTime+=sdt;state.sol=1+Math.floor(state.simTime/DAY_SECONDS);if(state.autoCycle)state.phase=(state.phase+sdt/DAY_SECONDS)%1;state.solFraction=state.phase;simulate(sdt/DAY_SECONDS);for(const a of agents)updateAgent(a,sdt);updateRovers(sdt);updateDrones(sdt);updateRocket(sdt);updateFallingBooster(sdt);updateMeteors(sdt);updateWeather(sdt);updateParticles(sdt);updateSun();audio.update();hudTimer+=dt;colonistTimer+=sdt;histTimer+=sdt;floraTimer+=dt;if(hudTimer>.25){hudTimer=0;updateHUD();updateMinimap();updateLiveInspector();if($('statsModal')?.classList.contains('show'))renderStatsDashboard()}if(colonistTimer>=1.5){updateColonistsSim(colonistTimer/DAY_SECONDS);colonistTimer=0}if(histTimer>=8){histTimer=0;recordHistorySample()}if(floraTimer>=1.2){floraTimer=0;updateTerraFlora()}}
  // Unit selection ring pulse and tracking
   if(selectedUnit && selectedUnit.mesh){
     const up = selectedUnit.mesh.position;
