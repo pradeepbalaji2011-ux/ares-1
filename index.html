@@ -929,54 +929,81 @@
 #loadStatus{font-size:10px !important;color:var(--muted) !important;letter-spacing:.14em !important;margin-bottom:0 !important}
 #loading .loadmeta{max-width:520px;margin-top:20px !important;padding-top:14px;border-top:1px solid rgba(243,233,216,.1);font-size:9px !important;letter-spacing:.14em !important}
 
-/* 2. Left Dock Rail — Eliminates ALL Overlapping Panels */
+/* 2. Left Dock Rail — Anchored cleanly BELOW #top (ARES-1 header) */
+:root{--hud-top:148px}
 #leftDock{
   position:fixed;
   left:16px;
-  top:102px;
+  top:var(--hud-top);
   z-index:25;
   display:flex;
   flex-direction:column;
-  gap:6px;
+  gap:5px;
   width:60px;
   padding:6px;
   border-radius:8px;
+  pointer-events:auto !important;
+  max-height:calc(100vh - var(--hud-top) - 130px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:none;
 }
+#leftDock::-webkit-scrollbar{display:none}
 .dock-btn{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  width:48px;height:48px;
-  padding:4px 2px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  width:48px;height:44px;flex:none;
+  padding:3px 2px;
   border-radius:6px;
   border:1px solid var(--thin);
   background:rgba(255,255,255,.025);
   color:var(--muted);
   cursor:pointer;
   transition:all .15s ease;
-  font-size:8px;letter-spacing:.08em;font-weight:700;
+  font-size:7.5px;letter-spacing:.08em;font-weight:700;
 }
-.dock-btn .di{font-size:15px;line-height:1}
+.dock-btn .di{font-size:14px;line-height:1}
 .dock-btn:hover{background:rgba(242,166,90,.12);color:var(--ink);border-color:rgba(242,166,90,.4)}
 .dock-btn.on{background:rgba(242,166,90,.2);color:var(--amber);border-color:var(--amber);box-shadow:0 0 12px rgba(242,166,90,.2)}
 
-/* 3. Single Mutually-Exclusive Left Drawer Slot */
-#minimapCard,#colonistPanel,#objectivesPanel,#techPanel{
+/* 3. Single Mutually-Exclusive Left Drawer Slot (Scrolling Enabled!) */
+#tools,#minimapCard,#colonistPanel,#objectivesPanel,#techPanel{
   position:fixed !important;
   left:86px !important;
-  top:102px !important;
+  top:var(--hud-top) !important;
   right:auto !important;
   bottom:auto !important;
-  width:258px !important;
-  max-height:calc(100vh - 260px) !important;
+  width:264px !important;
+  max-height:calc(100vh - var(--hud-top) - 136px) !important;
   overflow-y:auto !important;
+  overflow-x:hidden !important;
+  overscroll-behavior:contain !important;
+  touch-action:pan-y !important;
+  pointer-events:auto !important;
   z-index:24 !important;
   border-radius:8px !important;
   padding:12px 13px !important;
-  background:rgba(20,16,15,.92) !important;
+  background:rgba(20,16,15,.94) !important;
   border:1px solid rgba(243,233,216,.16) !important;
-  box-shadow:0 16px 40px rgba(0,0,0,.45) !important;
+  box-shadow:0 16px 40px rgba(0,0,0,.48) !important;
   display:none !important;
   scrollbar-width:thin;
-  scrollbar-color:rgba(242,166,90,.4) transparent;
+  scrollbar-color:rgba(242,166,90,.55) rgba(255,255,255,.04);
+}
+#tools::-webkit-scrollbar,#minimapCard::-webkit-scrollbar,#colonistPanel::-webkit-scrollbar,#objectivesPanel::-webkit-scrollbar,#techPanel::-webkit-scrollbar{width:6px}
+#tools::-webkit-scrollbar-thumb,#minimapCard::-webkit-scrollbar-thumb,#colonistPanel::-webkit-scrollbar-thumb,#objectivesPanel::-webkit-scrollbar-thumb,#techPanel::-webkit-scrollbar-thumb{background:rgba(242,166,90,.5);border-radius:3px}
+#tools.drawer-open{
+  display:grid !important;
+  grid-template-columns:repeat(4,1fr) !important;
+  gap:5px !important;
+  width:254px !important;
+  animation:drawerIn .16s ease-out;
+}
+.tools-drawer-head{
+  grid-column:1/-1;
+  display:flex;justify-content:space-between;align-items:center;
+  border-bottom:1px solid var(--line);
+  padding-bottom:6px;margin-bottom:4px;
+  font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--amber);
 }
 #minimapCard.drawer-open,#colonistPanel.drawer-open,#objectivesPanel.drawer-open,#techPanel.drawer-open{
   display:flex !important;
@@ -1017,15 +1044,15 @@
 .tech-info b{display:block;font-size:10px;color:var(--ink)}
 .tech-info small{display:block;font-size:8.5px;color:var(--muted);line-height:1.3;margin-top:1px}
 
-/* 5. Compact Right Controls & Clean Module Info */
-#tools{top:102px !important;right:16px !important;width:206px !important;padding:8px !important;border-radius:8px !important;gap:4px !important}
-#tools .tool{min-height:30px !important;font-size:8.5px !important;border-radius:4px !important}
-#info{top:auto !important;bottom:148px !important;right:16px !important;width:236px !important;max-height:calc(100vh - 460px);overflow-y:auto;border-radius:8px !important;padding:13px 14px !important}
+/* 5. Clean Right Side (Only Module Info when selected) */
+#tools .tool{min-height:32px !important;font-size:8.5px !important;border-radius:4px !important}
+#info{top:var(--hud-top) !important;bottom:auto !important;right:16px !important;width:244px !important;max-height:calc(100vh - var(--hud-top) - 148px);overflow-y:auto;overscroll-behavior:contain;pointer-events:auto !important;border-radius:8px !important;padding:13px 14px !important}
+#info:not(.show){pointer-events:none !important}
 #events{left:16px !important;bottom:148px !important;width:230px !important}
 #guidanceBtn{right:16px !important;bottom:14px !important;height:38px !important;padding:0 13px !important;font-size:9.5px !important}
 
 /* 6. Refined Bottom Build Tray */
-#buildArea{width:min(980px, calc(100vw - 260px)) !important;bottom:12px !important}
+#buildArea{width:min(980px, calc(100vw - 220px)) !important;bottom:12px !important}
 #buildHint{border-radius:6px !important;padding:6px 12px !important;font-size:9.5px !important;gap:10px !important}
 #buildMenu{border-radius:8px !important;padding:6px !important;gap:5px !important}
 .buildCard{border-radius:5px !important;min-height:66px !important;padding:7px 7px 6px !important}
@@ -1033,18 +1060,18 @@
 .brand,.mission-btn-wrap{border-radius:8px !important}
 
 @media(max-width:1050px){
-  #leftDock{top:96px;left:10px;width:50px;padding:4px}
-  .dock-btn{width:42px;height:42px;font-size:7px}
-  #minimapCard,#colonistPanel,#objectivesPanel,#techPanel{left:68px !important;top:96px !important;width:236px !important}
+  #leftDock{left:10px;width:50px;padding:4px}
+  .dock-btn{width:42px;height:40px;font-size:7px}
+  #tools,#minimapCard,#colonistPanel,#objectivesPanel,#techPanel{left:68px !important;width:240px !important}
   #buildArea{width:calc(100vw - 24px) !important}
   #events{display:none !important}
 }
 @media(max-width:700px){
   #loading{justify-content:center !important;padding:28px 20px !important}
   .hero-actions{grid-template-columns:1fr}
-  #leftDock{flex-direction:row;width:auto;top:auto;bottom:118px;left:8px;right:8px;justify-content:space-around}
+  #leftDock{flex-direction:row;width:auto;top:auto !important;bottom:118px;left:8px;right:8px;justify-content:space-around;max-height:none;overflow-y:visible}
   .dock-btn{flex:1;height:40px}
-  #minimapCard,#colonistPanel,#objectivesPanel,#techPanel{left:8px !important;right:8px !important;width:auto !important;top:auto !important;bottom:172px !important;max-height:46vh !important}
+  #tools,#minimapCard,#colonistPanel,#objectivesPanel,#techPanel{left:8px !important;right:8px !important;width:auto !important;top:auto !important;bottom:172px !important;max-height:46vh !important}
   #guidanceBtn{display:none !important}
 }
 </style>
@@ -1096,6 +1123,7 @@
   </section>
 </header>
 <nav id="tools" class="ui glass" aria-label="Simulation toolbar">
+  <div class="tools-drawer-head"><span>CONTROLS &amp; SIM</span><button class="drawer-close" data-close-drawer aria-label="Close controls">×</button></div>
   <button class="tool wide on" id="toolsToggle" style="display:none">CONTROLS</button>
   <button class="tool" id="pauseBtn" title="Pause / resume (Space)">PAUSE</button><button class="tool" id="speedBtn" title="Simulation speed">1×</button><button class="tool on" id="cycleBtn" title="Automatic day cycle">CYCLE</button><button class="tool" id="walkBtn" title="First-person walk (F)">WALK</button>
   <div id="timeWrap"><span>TIME</span><input id="timeSlider" aria-label="Time of day" type="range" min="0" max="1000" value="320"><span id="clock">07:40</span></div>
@@ -1108,6 +1136,7 @@
 </nav>
 <!-- LEFT DOCK RAIL (Single non-overlapping drawer controller) -->
 <nav id="leftDock" class="ui glass" aria-label="Command drawers">
+  <button class="dock-btn" data-drawer="tools" title="Controls, Time, Lights &amp; Hazards"><span class="di">⚙</span><span>TOOLS</span></button>
   <button class="dock-btn on" data-drawer="radar" title="Satellite Radar (M)"><span class="di">◎</span><span>RADAR</span></button>
   <button class="dock-btn" data-drawer="crew" title="Crew Manifest (C)"><span class="di">♙</span><span>CREW</span></button>
   <button class="dock-btn" data-drawer="goals" title="Mission Directives (G)"><span class="di">⚑</span><span>GOALS</span></button>
@@ -4512,9 +4541,20 @@ $('pauseBtn').onclick=togglePause;$('speedBtn').onclick=()=>{const speeds=[1,2,4
 $('cycleBtn').onclick=()=>{state.autoCycle=!state.autoCycle;$('cycleBtn').classList.toggle('on',state.autoCycle)};$('timeSlider').oninput=e=>{state.phase=+e.target.value/1000;updateSun()};
 $('walkBtn').onclick=()=>walkMode?exitWalk():enterWalk();$('stormBtn').onclick=triggerStorm;$('meteorBtn').onclick=triggerMeteor;
 $('lightsBtn').onclick=()=>{state.lights=!state.lights;$('lightsBtn').classList.toggle('on',state.lights);applyLights()};$('labelsBtn').onclick=()=>{state.labels=!state.labels;$('labelsBtn').classList.toggle('on',state.labels);if(districtLabelsGroup)districtLabelsGroup.visible=state.labels;updateLabels()};
-const DRAWER_IDS={radar:'minimapCard',crew:'colonistPanel',goals:'objectivesPanel',tech:'techPanel'};
+const DRAWER_IDS={tools:'tools',radar:'minimapCard',crew:'colonistPanel',goals:'objectivesPanel',tech:'techPanel'};
 let activeDrawer='radar';
+function syncHudLayout(){
+ const topEl=document.getElementById('top');
+ if(!topEl)return;
+ const bottom=Math.ceil(topEl.getBoundingClientRect().bottom);
+ const safeTop=Math.max(96,bottom+12);
+ document.documentElement.style.setProperty('--hud-top',safeTop+'px');
+}
+syncHudLayout();
+addEventListener('resize',syncHudLayout);
+setTimeout(syncHudLayout,250);
 function setLeftDrawer(name,toggle=false){
+ syncHudLayout();
  const next=(toggle&&activeDrawer===name)?null:name;
  activeDrawer=next;
  for(const [key,elId] of Object.entries(DRAWER_IDS)){
